@@ -24,7 +24,7 @@ import { AuthService } from '../../core/services/auth.service';
           Your account does not include this area. If you need it, ask {{ auth.isPartnerOwner() ? 'the admin' : 'your partner owner or the admin' }} to give you access.
         </p>
         <div class="actions">
-          @if (home() !== '/forbidden') { <a class="btn btn-primary" [routerLink]="home()">Go to my page</a> }
+          @if (homePath() !== '/forbidden') { <a class="btn btn-primary" [routerLink]="homePath()">Go to my page</a> }
           <button type="button" class="btn" (click)="auth.logout()">Log out</button>
         </div>
       </div>
@@ -33,5 +33,5 @@ import { AuthService } from '../../core/services/auth.service';
 })
 export class ForbiddenPage {
   readonly auth = inject(AuthService);
-  home = () => this.auth.homeUrl();
+  homePath = () => this.auth.homeUrl();
 }
