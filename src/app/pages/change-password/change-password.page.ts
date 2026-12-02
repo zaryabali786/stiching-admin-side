@@ -36,15 +36,15 @@ import { apiErrorMessage } from '../../core/services/api.service';
           <div class="field">
             <label for="next">New password</label>
             <div class="input-wrap">
-              <input id="next" class="input" [type]="show() ? 'text' : 'password'" name="next" autocomplete="new-password"
+              <input id="next" class="input" [type]="passwordVisible() ? 'text' : 'password'" name="next" autocomplete="new-password"
                 [ngModel]="next()" (ngModelChange)="next.set($event)" required placeholder="At least 8 characters" />
-              <button type="button" class="toggle" (click)="show.set(!show())">{{ show() ? 'Hide' : 'Show' }}</button>
+              <button type="button" class="toggle" (click)="passwordVisible.set(!passwordVisible())">{{ passwordVisible() ? 'Hide' : 'Show' }}</button>
             </div>
             <span class="hint">{{ hint() }}</span>
           </div>
           <div class="field">
             <label for="confirm">Confirm new password</label>
-            <input id="confirm" class="input" [type]="show() ? 'text' : 'password'" name="confirm" autocomplete="new-password" [(ngModel)]="confirm" required />
+            <input id="confirm" class="input" [type]="passwordVisible() ? 'text' : 'password'" name="confirm" autocomplete="new-password" [(ngModel)]="confirm" required />
           </div>
           <div class="actions">
             <button type="submit" class="btn btn-primary" [disabled]="loading()">
@@ -64,7 +64,7 @@ export class ChangePasswordPage {
   current = '';
   confirm = '';
   readonly next = signal('');
-  readonly show = signal(false);
+  readonly passwordVisible = signal(false);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
   readonly hint = computed(() => (this.next().length >= 8 ? 'Good. Use something you do not use anywhere else.' : 'Use 8 or more characters.'));
