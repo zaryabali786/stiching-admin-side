@@ -7,7 +7,7 @@ import { AuthService } from './auth.service';
 import { BadgeService } from './badge.service';
 import { NotificationService } from './notification.service';
 
-const EVENTS: (keyof ServerEvents)[] = ['message:new', 'message:read', 'typing', 'inbox:update', 'notification:new', 'support:new', 'support:read', 'unit:update', 'shipment:update'];
+const EVENTS: (keyof ServerEvents)[] = ['message:new', 'message:read', 'typing', 'inbox:update', 'notification:new', 'support:new', 'support:read', 'unit:update', 'shipment:update', 'order:new'];
 const ACK_TIMEOUT_MS = 8000;
 
 /** Socket.IO lives on the API host (the API url without its /api path). */
@@ -53,6 +53,8 @@ export class ChatSocketService {
 
     // Live counters: unread badge and bell refresh without waiting for their polls
     this.on('inbox:update').subscribe(() => this.badges.refresh());
+    this.on('order:new').subscribe(() => this.badges.refresh());
+    this.reconnected$.subscribe(() => this.badges.refresh());
     this.on('notification:new').subscribe((p) => this.notifications.pushLive(p?.notification));
   }
 

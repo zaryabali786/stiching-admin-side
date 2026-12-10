@@ -4,6 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, catchError, combineLatest, map, of, startWith, switchMap, tap } from 'rxjs';
 import { PageMeta } from '../../../core/models/api.models';
 import { apiErrorMessage } from '../../../core/services/api.service';
+import { BadgeService } from '../../../core/services/badge.service';
 import { PartnerOrderDetail, PartnerOrderRow, PartnerService } from '../../../core/services/partner.service';
 import { DayPipe, PkrPipe } from '../../../shared/pipes';
 import { BrandLogoComponent } from '../../../shared/components/brand-logo.component';
@@ -25,6 +26,9 @@ export class PartnerOrdersPage implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private destroyRef = inject(DestroyRef);
+  private badges = inject(BadgeService);
+  /** The next reload keeps the rows on screen (no skeleton): used when a new order arrives. */
+  private quiet = false;
 
   readonly search = signal('');
   readonly rows = signal<PartnerOrderRow[]>([]);
@@ -80,13 +84,19 @@ export class PartnerOrdersPage implements OnInit {
   }
 
   ngOnInit(): void {
+    this.badges.orderArrived$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.quiet = true;
+      this.reload$.next();
+    });
+
     combineLatest([this.route.queryParamMap, this.reload$.pipe(startWith(undefined))])
       .pipe(
         map(([q]) => ({ search: (q.get('search') || '').trim(), page: Math.max(1, parseInt(q.get('page') || '1', 10) || 1) })),
         tap((s) => {
           this.search.set(s.search);
           this.error.set(null);
-          this.loading.set(true);
+          if (!this.quiet) this.loading.set(true);
+          this.quiet = false;
         }),
         switchMap((s) =>
           this.partner.allOrders({ search: s.search, page: s.page, limit: 10 }).pipe(
