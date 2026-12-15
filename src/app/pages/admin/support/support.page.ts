@@ -127,8 +127,8 @@ interface Customer {
     .thread-col { height: 70vh; }
     .convs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; }
     .conv { width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px; text-align: left; border: 1px solid var(--c-line); border-radius: 12px; background: var(--c-surface); cursor: pointer; font: inherit; color: inherit; }
-    .conv.active, .conv:hover { border-color: var(--c-brand); }
-    .avatar { flex: none; width: 38px; height: 38px; border-radius: 50%; background: var(--c-brand); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+    .conv.active, .conv:hover { border-color: var(--c-dark-2); }
+    .avatar { flex: none; width: 38px; height: 38px; border-radius: 50%; background: var(--c-dark-2); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; }
     .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
     .top { display: flex; justify-content: space-between; gap: 8px; time { font-size: 11px; color: var(--c-muted); flex: none; } strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
     .prev { font-size: 13px; color: var(--c-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -139,7 +139,7 @@ interface Customer {
     .row { display: flex; }
     .row.mine { justify-content: flex-end; }
     .bubble { max-width: 70%; padding: 9px 12px; border-radius: 14px; background: var(--c-surface-3, #eee); display: flex; flex-direction: column; gap: 3px; }
-    .mine .bubble { background: var(--c-brand); color: #fff; }
+    .mine .bubble { background: var(--c-dark-2); color: #fff; }
     .body { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.4; }
     .meta { font-size: 11px; opacity: 0.7; align-self: flex-end; }
     .composer { display: flex; gap: 10px; align-items: flex-end; border-top: 1px solid var(--c-line); padding-top: 10px; textarea { flex: 1; resize: none; } }
