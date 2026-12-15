@@ -107,7 +107,7 @@ export class PortalShellComponent implements OnInit, OnDestroy {
         {
           label: 'Operations',
           items: [
-            { path: '/admin/orders', label: 'Orders', icon: 'cube-outline', badge: b?.orders, tone: 'red', module: 'orders' },
+            { path: '/admin/orders', label: 'Orders', icon: 'cube-outline', badge: b?.newOrders || b?.orders, tone: 'red', module: 'orders' },
             { path: '/admin/messages', label: 'Messages', icon: 'chatbubbles-outline', badge: b?.messages, tone: 'amber', module: 'messages' },
             { path: '/admin/support', label: 'Support chat', icon: 'help-buoy-outline', module: 'support' },
             { path: '/admin/warehouse', label: 'Warehouse', icon: 'file-tray-stacked-outline', badge: b?.warehouse, tone: 'amber', module: 'warehouse' },
@@ -165,7 +165,7 @@ export class PortalShellComponent implements OnInit, OnDestroy {
     const groups: NavGroup[] = [
       { label: '', items: [
         { path: '/partner/overview', label: 'Overview', urdu: 'جائزہ', icon: 'grid-outline', permission: 'overview.view' },
-        { path: '/partner/orders', label: 'All orders', urdu: 'تمام آرڈرز', icon: 'cube-outline', permission: 'overview.view' },
+        { path: '/partner/orders', label: 'All orders', urdu: 'تمام آرڈرز', icon: 'cube-outline', badge: p?.newOrders, tone: 'red', permission: 'overview.view' },
       ] },
       {
         label: 'Daily work',
@@ -238,6 +238,7 @@ export class PortalShellComponent implements OnInit, OnDestroy {
         this.updateTitle();
         const path = e.urlAfterRedirects.split('?')[0];
         this.currentPath.set(path);
+        if (path === `/${this.portal}/orders`) this.badges.markOrdersSeen();
         if (path !== this.lastPath) this.scroller()?.nativeElement.scrollTo({ top: 0 });
         this.lastPath = path;
       });

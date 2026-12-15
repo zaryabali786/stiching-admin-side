@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { distinctUntilChanged, map } from 'rxjs';
 import { AdminOrderRow, AdminService, OrderCounts, OrderGroup, PartnerOption } from '../../../core/services/admin.service';
+import { BadgeService } from '../../../core/services/badge.service';
 import { DayPipe } from '../../../shared/pipes';
 import { SearchInputComponent } from '../../../shared/components/search-input.component';
 import { PaginationComponent } from '../../../shared/components/pagination.component';
@@ -37,6 +38,7 @@ export class AdminOrdersPage implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private destroyRef = inject(DestroyRef);
+  private badges = inject(BadgeService);
 
   /** tone: 'attn' = needs our action (amber count), 'bad' = problem (red count). */
   readonly groups: { key: OrderGroup; label: string; tone?: 'attn' | 'bad' }[] = [
@@ -80,6 +82,9 @@ export class AdminOrdersPage implements OnInit {
       },
       this.destroyRef
     );
+
+    // a new order appears in the open list without a page refresh
+    this.badges.orderArrived$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.list.reload());
 
     this.admin.listPartnerOptions().subscribe({ next: (list) => this.partners.set(list), error: () => undefined });
 
