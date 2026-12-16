@@ -420,6 +420,12 @@ export class PartnerReceivingPage implements OnInit {
     return order.units.filter((u) => u.status === 'pending').length;
   }
 
+  /** a tracking number that is really there (the data can hold the text "null") */
+  hasTracking(v: string | null | undefined): boolean {
+    const t = (v ?? '').toString().trim().toLowerCase();
+    return !!t && t !== 'null' && t !== 'undefined';
+  }
+
   receivedCount(order: ReceivingOrder): number {
     return order.units.filter((u) => u.status === 'received').length;
   }

@@ -117,6 +117,13 @@ app-search-input.search-lg {
   .rcv-row .col-toggle { position: absolute; top: 12px; right: 12px; width: auto; }
   .rcv-row .col-toggle::before { content: none; }
   .rcv-row td[data-label='Customer'] { grid-column: 1 / -1; padding-right: 28px; }
+  /* code and status get a whole line each, so a long status never runs under the Pieces column */
+  .rcv-row td[data-label='Code'] { grid-column: 1 / -1; padding-right: 28px; }
+  .rcv-row td[data-label='Status'] { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+  .rcv-row td[data-label='Status']::before { flex: 0 0 100%; }
+  .rcv-row td[data-label='Status'] > * { max-width: 100%; white-space: normal; }
+  .rcv-row .progress-track { width: 100%; max-width: 140px; }
+  .rcv-row .cell-main { font-size: 15px; }
   .rcv-row.has-issue { box-shadow: inset 3px 0 0 var(--c-red); }
   .rcv-row.has-issue td:first-child { box-shadow: none; }
   .rcv-detail { display: block; }
