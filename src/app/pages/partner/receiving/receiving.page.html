@@ -50,7 +50,7 @@
                 <span class="el-ico" aria-hidden="true">!</span>
                 <div>
                   <strong>This parcel is for another partner</strong>
-                  <span class="muted">{{ e.reference }} · {{ e.customer_name || 'Customer' }} · code {{ e.customer_code }}@if (e.tracking_number) { · tracking {{ e.tracking_number }} }</span>
+                  <span class="muted">{{ e.reference }} · {{ e.customer_name || 'Customer' }} · code {{ e.customer_code }}@if (hasTracking(e.tracking_number)) { · tracking {{ e.tracking_number }} }</span>
                 </div>
               </div>
               @if (e.partner; as ep) {
@@ -124,7 +124,7 @@
                     <td data-label="Customer">
                       <span class="cell-main">{{ o.customer_name || 'Customer' }}</span>
                       <span class="cell-sub">{{ o.brand || 'Brand' }} · {{ o.group_reference || o.reference }}@if (o.brand_order_number) { · {{ o.brand_order_number }} }</span>
-                      @if (o.tracking_number) { <span class="cell-sub">Tracking {{ o.tracking_number }}</span> }
+                      @if (hasTracking(o.tracking_number)) { <span class="cell-sub">Tracking {{ o.tracking_number }}</span> }
                     </td>
                     <td data-label="Source"><span class="badge blue">{{ sourceLabel(o) }}</span></td>
                     <td data-label="Payment"><span class="badge" [ngClass]="payBadge(o).tone">{{ payBadge(o).label }}</span></td>
@@ -160,7 +160,7 @@
                     <h3 class="customer">{{ o.customer_name || 'Customer' }}</h3>
                     <span class="brand-ref">{{ o.brand || 'Brand' }} · {{ o.group_reference || o.reference }}@if (o.group && o.group !== 'main') { <span class="group-tag" [attr.data-g]="o.group">{{ o.group === 'hold' ? 'Hold' : o.group === 'return' ? 'Return' : 'Resolved' }}</span> <span class="muted"> · original {{ o.original_reference || o.reference }}</span> }@if (o.brand_order_number) { <span class="muted"> · brand order {{ o.brand_order_number }}</span> }</span>
                     <div class="meta-line">
-                      @if (o.tracking_number) { <span>Tracking <b>{{ o.tracking_number }}</b></span> } @else { <span>No tracking number</span> }
+                      @if (hasTracking(o.tracking_number)) { <span>Tracking <b>{{ o.tracking_number }}</b></span> } @else { <span>No tracking number</span> }
                       <span>Ordered {{ o.created_at | day }}</span>
                       @if (o.express_shipping) { <span class="deliver-to"><b>Fast shipping</b>@if (o.express_shipping_days) { · {{ o.express_shipping_days }} days }</span> }
                       @if (o.express_stitching) { <span class="deliver-to"><b>Priority stitching</b>@if (o.express_days) { · {{ o.express_days }} days }</span> }
@@ -452,7 +452,7 @@
             @for (p of unmatched(); track p.id) {
               <li>
                 <strong>{{ p.brand || 'Unknown brand' }}</strong>
-                <span class="small">{{ p.label_text || '—' }}@if (p.tracking_number) { · {{ p.tracking_number }} }</span>
+                <span class="small">{{ p.label_text || '—' }}@if (hasTracking(p.tracking_number)) { · {{ p.tracking_number }} }</span>
                 @if (p.notes) { <span class="muted small">{{ p.notes }}</span> }
                 <span class="muted tiny">Logged {{ p.created_at | timeAgo }}</span>
               </li>
