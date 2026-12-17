@@ -1,3 +1,4 @@
+import { PopoverDirective } from '../shared/directives/popover.directive';
 import { Component, DestroyRef, ElementRef, HostListener, OnDestroy, OnInit, computed, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
@@ -52,7 +53,7 @@ const COLLAPSE_KEY = 'v360_sidebar_collapsed';
 @Component({
   selector: 'app-portal-shell',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, IonIcon, NotificationBellComponent, UiHostComponent],
+  imports: [PopoverDirective, RouterOutlet, RouterLink, RouterLinkActive, IonIcon, NotificationBellComponent, UiHostComponent],
   templateUrl: './portal-shell.component.html',
   styleUrls: ['./portal-shell.component.scss'],
 })

@@ -125,7 +125,7 @@ interface Form {
                   <input id="auPw" class="input" [type]="f.showPassword ? 'text' : 'password'" autocomplete="new-password" placeholder="Type a password for them, or leave empty to generate one" [value]="f.password" (input)="patch({ password: $any($event.target).value })" />
                   <button type="button" class="btn btn-sm btn-ghost" (click)="patch({ showPassword: !f.showPassword })">{{ f.showPassword ? 'Hide' : 'Show' }}</button>
                 </span>
-                <span class="hint">At least 8 characters. You see it once after saving, to hand over.</span>
+                <span class="hint">At least 10 characters. You see it once after saving, to hand over.</span>
                 <label class="check-line"><input type="checkbox" [checked]="f.mustChange" (change)="patch({ mustChange: $any($event.target).checked })" /> They must choose their own password the first time they sign in</label>
               </div>
             }
@@ -246,7 +246,7 @@ export class AdminUsersPage {
     if (!f || this.saving()) return;
     if (!f.name.trim()) return void this.error.set('Enter their full name.');
     if (!f.id && !EMAIL.test(f.email.trim())) return void this.error.set('Enter a valid email address.');
-    if (!f.id && f.password && f.password.length < 8) return void this.error.set('Use at least 8 characters, or leave the password empty.');
+    if (!f.id && f.password && f.password.length < 10) return void this.error.set('Use at least 10 characters, or leave the password empty.');
     if (!f.full && f.touched && !f.roleIds.length) return void this.error.set('Choose at least one role, or make them a full admin.');
     this.saving.set(true);
     this.error.set(null);

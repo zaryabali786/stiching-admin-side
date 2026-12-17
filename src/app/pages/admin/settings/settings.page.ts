@@ -347,11 +347,11 @@ export class AdminSettingsPage implements OnInit {
   });
   readonly pwError = computed(() => {
     if (!this.newPw()) return null;
-    if (this.newPw().length < 8) return 'Use at least 8 characters.';
+    if (this.newPw().length < 10) return 'Use at least 10 characters.';
     if (this.confirmPw() && this.confirmPw() !== this.newPw()) return 'Passwords do not match.';
     return null;
   });
-  readonly pwValid = computed(() => !!this.currentPw() && this.newPw().length >= 8 && this.newPw() === this.confirmPw());
+  readonly pwValid = computed(() => !!this.currentPw() && this.newPw().length >= 10 && this.newPw() === this.confirmPw());
 
   constructor() {
     // the codes Shopify needs follow the chosen country and state (a code that cannot be found keeps what was saved)
@@ -558,7 +558,7 @@ export class AdminSettingsPage implements OnInit {
     if (d.mode === 'create') {
       if (!d.name.trim()) return 'Enter the full name.';
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email.trim())) return 'Enter a valid email address.';
-      if (d.password && d.password.length < 8) return 'The password must be at least 8 characters (or leave it empty to generate one).';
+      if (d.password && d.password.length < 10) return 'The password must be at least 10 characters (or leave it empty to generate one).';
     }
     if (!d.full && !d.modules.length) return 'Choose at least one module, or switch on full admin access.';
     return null;

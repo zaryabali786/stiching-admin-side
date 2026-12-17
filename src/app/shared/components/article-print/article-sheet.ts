@@ -169,7 +169,7 @@ function wrap(body: string): string {
 /** The sheets of one or several articles as ONE document: each article starts on a new page (or label). */
 export function buildArticleSheets(cards: Card[], mode: SheetMode = 'a4'): string {
   const title = cards.length === 1 ? `${cards[0].unit_title} · ${cards[0].order_reference}` : `${cards.length} article sheets`;
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)}</title><style>${css(mode)}</style></head><body${cards.length > 1 ? ' class="multi"' : ''}>${cards.map((c) => sheetOf(c, mode)).join('')}</body></html>`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)}</title><style>${css(mode)}</style></head><body${cards.length > 1 ? ' class="multi"' : ''}>${cards.map((c) => sheetOf(c, mode)).join('')}</body></html>`;
 }
 
 export const buildArticleSheet = (card: Card, mode: SheetMode = 'a4'): string => buildArticleSheets([card], mode);
