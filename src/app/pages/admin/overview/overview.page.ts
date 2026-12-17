@@ -1,3 +1,4 @@
+import { PopoverDirective } from '../../../shared/directives/popover.directive';
 import { Component, DestroyRef, HostListener, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
@@ -47,7 +48,7 @@ const DAYS = [7, 30, 90, 180, 365];
 @Component({
   selector: 'app-admin-overview',
   standalone: true,
-  imports: [RouterLink, TimeAgoPipe, ChartComponent, CdkDropList, CdkDrag, CdkDragHandle, IonIcon, IonSpinner],
+  imports: [PopoverDirective, RouterLink, TimeAgoPipe, ChartComponent, CdkDropList, CdkDrag, CdkDragHandle, IonIcon, IonSpinner],
   templateUrl: './overview.page.html',
   styleUrls: ['./overview.page.scss'],
 })

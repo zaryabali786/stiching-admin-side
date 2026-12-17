@@ -1,5 +1,6 @@
 import { ChatSocketService } from '../../../core/services/chat-socket.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { PopoverDirective } from '../../../shared/directives/popover.directive';
 import { CourierRef, CourierSelectComponent } from '../../../shared/components/courier-select/courier-select.component';
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -36,7 +37,7 @@ const DOMESTIC = ['pakistan', 'pk'];
 @Component({
   selector: 'app-partner-warehouse',
   standalone: true,
-  imports: [CourierSelectComponent, ScanDispatchComponent, FormsModule, IonSpinner, DayPipe, HumanizePipe, EmptyStateComponent, PaginationComponent, SearchInputComponent, StatusBadgeComponent],
+  imports: [PopoverDirective, CourierSelectComponent, ScanDispatchComponent, FormsModule, IonSpinner, DayPipe, HumanizePipe, EmptyStateComponent, PaginationComponent, SearchInputComponent, StatusBadgeComponent],
   templateUrl: './warehouse.page.html',
   styleUrls: ['./warehouse.page.scss'],
 })

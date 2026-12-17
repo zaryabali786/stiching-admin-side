@@ -56,7 +56,7 @@
                   @if (sheetBusy() || printing()) { <ion-spinner name="crescent" /> } Bulk action@if (picked().size) { ({{ picked().size }}) } <span aria-hidden="true">▾</span>
                 </button>
                 @if (readyMenuOpen()) {
-                  <div class="bulk-menu" role="menu">
+                  <div class="bulk-menu" role="menu" appPopover (popoverDismiss)="readyMenuOpen.set(false)">
                     <button type="button" role="menuitem" class="bulk-item" [disabled]="listBusy()" (click)="downloadOrderList()">Download order list</button>
                     <button type="button" role="menuitem" class="bulk-item" (click)="bulkCancelBookings()">Cancel booking</button>
                     <button type="button" role="menuitem" class="bulk-item" (click)="bulkPrintCn()">Print CN</button>
@@ -90,7 +90,7 @@
                   @if (sheetBusy() || printing()) { <ion-spinner name="crescent" /> } Bulk action@if (picked().size) { ({{ picked().size }}) } <span aria-hidden="true">▾</span>
                 </button>
                 @if (readyMenuOpen()) {
-                  <div class="bulk-menu" role="menu">
+                  <div class="bulk-menu" role="menu" appPopover (popoverDismiss)="readyMenuOpen.set(false)">
                     <button type="button" role="menuitem" class="bulk-item" (click)="bulkPrintCn()">Print CN</button>
                     <button type="button" role="menuitem" class="bulk-item" (click)="bulkRefreshTracking()">Refresh courier tracking <span class="muted small">· API couriers</span></button>
                     <span class="bulk-group">Courier status · manual couriers</span>
@@ -116,7 +116,7 @@
                 Bulk action@if (bulkSel().size) { ({{ bulkSel().size }}) } <span aria-hidden="true">▾</span>
               </button>
               @if (bulkMenuOpen()) {
-                <div class="bulk-menu" role="menu">
+                <div class="bulk-menu" role="menu" appPopover (popoverDismiss)="bulkMenuOpen.set(false)">
                   @for (c of apiCouriers(); track c.name) {
                     <button type="button" role="menuitem" class="bulk-item" [disabled]="!c.configured" [attr.title]="c.configured ? null : c.message" (click)="openBulk('api', c.name)">
                       Book with {{ c.name }}@if (!c.configured) { <span class="muted small"> · not connected</span> }

@@ -22,7 +22,7 @@
             <ion-icon name="chevron-down-outline" class="rb-chev" [class.open]="rangeOpen()" aria-hidden="true"></ion-icon>
           </button>
           @if (rangeOpen()) {
-            <div class="range-pop" role="dialog" aria-label="Choose a date range">
+            <div class="range-pop" role="dialog" aria-label="Choose a date range" appPopover (popoverDismiss)="rangeOpen.set(false)">
               <div class="rp-quick">
                 @for (q of quick; track q.label) {
                   <button type="button" class="rp-chip" (click)="pickQuick(q)">{{ q.label }}</button>

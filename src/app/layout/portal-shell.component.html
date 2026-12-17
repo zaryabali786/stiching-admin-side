@@ -91,7 +91,7 @@
             <ion-icon name="chevron-down-outline" class="pm-chev" [class.open]="partnerMenuOpen()" aria-hidden="true"></ion-icon>
           </button>
           @if (partnerMenuOpen()) {
-            <div class="pm-list" role="listbox" aria-label="Partners">
+            <div class="pm-list" role="listbox" aria-label="Partners" appPopover popoverAlign="start" (popoverDismiss)="partnerMenuOpen.set(false)">
               <button type="button" role="option" class="pm-item" [class.on]="!activePartner.partnerId()" [attr.aria-selected]="!activePartner.partnerId()" (click)="choosePartner(null)">
                 <span class="pm-ico all"><ion-icon name="business-outline" aria-hidden="true"></ion-icon></span>
                 <span class="pm-name">All partners<small>Everything across the platform</small></span>
@@ -121,7 +121,7 @@
             </span>
           </button>
           @if (userMenuOpen()) {
-            <div class="menu" role="menu">
+            <div class="menu" role="menu" appPopover (popoverDismiss)="userMenuOpen.set(false)">
               <div class="menu-head">
                 <span class="avatar lg">{{ auth.initials() }}</span>
                 <div>

@@ -37,7 +37,7 @@ import { apiErrorMessage } from '../../core/services/api.service';
             <label for="next">New password</label>
             <div class="input-wrap">
               <input id="next" class="input" [type]="passwordVisible() ? 'text' : 'password'" name="next" autocomplete="new-password"
-                [ngModel]="next()" (ngModelChange)="next.set($event)" required placeholder="At least 8 characters" />
+                [ngModel]="next()" (ngModelChange)="next.set($event)" required placeholder="At least 10 characters" />
               <button type="button" class="toggle" (click)="passwordVisible.set(!passwordVisible())">{{ passwordVisible() ? 'Hide' : 'Show' }}</button>
             </div>
             <span class="hint">{{ hint() }}</span>
@@ -67,12 +67,12 @@ export class ChangePasswordPage {
   readonly passwordVisible = signal(false);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
-  readonly hint = computed(() => (this.next().length >= 8 ? 'Good. Use something you do not use anywhere else.' : 'Use 8 or more characters.'));
+  readonly hint = computed(() => (this.next().length >= 10 ? 'Good. Use something you do not use anywhere else.' : 'Use 10 or more characters.'));
 
   async submit(): Promise<void> {
     this.error.set(null);
     if (!this.current) return this.error.set('Enter the temporary password you were given.');
-    if (this.next().length < 8) return this.error.set('The new password must be at least 8 characters.');
+    if (this.next().length < 10) return this.error.set('The new password must be at least 10 characters.');
     if (this.next() === this.current) return this.error.set('Choose a password different from the temporary one.');
     if (this.next() !== this.confirm) return this.error.set('The two new passwords do not match.');
     this.loading.set(true);

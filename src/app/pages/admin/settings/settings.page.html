@@ -321,7 +321,7 @@
             <div class="field">
               <label for="pwNew">New password</label>
               <input id="pwNew" class="input" type="password" autocomplete="new-password" [value]="newPw()" (input)="newPw.set($any($event.target).value)" />
-              <span class="hint">At least 8 characters.</span>
+              <span class="hint">At least 10 characters.</span>
             </div>
             <div class="field">
               <label for="pwConfirm">Confirm new password</label>
@@ -495,7 +495,7 @@
                     <button type="button" class="btn btn-sm btn-ghost" (click)="patchDlg({ showPassword: !d.showPassword })">{{ d.showPassword ? 'Hide' : 'Show' }}</button>
                     <button type="button" class="btn btn-sm" (click)="generatePassword()">Generate</button>
                   </span>
-                  <span class="hint">At least 8 characters. You see it once after saving, to hand over.</span>
+                  <span class="hint">At least 10 characters. You see it once after saving, to hand over.</span>
                 </div>
                 <label class="check"><input type="checkbox" [checked]="d.mustChange" (change)="patchDlg({ mustChange: $any($event.target).checked })" /> They must choose their own password at the first sign-in</label>
               </section>

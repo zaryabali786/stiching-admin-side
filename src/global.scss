@@ -675,6 +675,39 @@ table.data-table {
    ========================================================================== */
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes popIn { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
+
+/* ───────── Dropdown panels (see shared/directives/popover.directive.ts) ─────────
+   Wide screens: the directive places the panel next to its button and keeps it on screen.
+   Phones: the panel is a bottom sheet over a dimmed background, with big tap targets. */
+.pop { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.pop-backdrop { position: fixed; inset: 0; z-index: 1200; background: rgba(15, 18, 24, 0.45); animation: popFade 0.18s ease both; }
+.pop.pop-sheet {
+  position: fixed !important;
+  left: 8px !important;
+  right: 8px !important;
+  top: auto !important;
+  bottom: calc(8px + var(--safe-bottom)) !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  max-height: min(78vh, 640px) !important;
+  max-height: min(78dvh, 640px) !important;
+  overflow-y: auto !important;
+  z-index: 1201 !important;
+  margin: 0 !important;
+  padding: 8px !important;
+  border-radius: 20px !important;
+  box-shadow: 0 -8px 40px rgba(0, 0, 0, 0.28) !important;
+  animation: popSheetIn 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both !important;
+}
+.pop.pop-sheet::before { content: ''; display: block; flex: none; width: 38px; height: 4px; margin: 2px auto 8px; border-radius: 4px; background: var(--c-line); }
+.pop.pop-sheet [role='menuitem'],
+.pop.pop-sheet [role='option'],
+.pop.pop-sheet .menu-item { min-height: 48px; font-size: 15px; padding-top: 12px; padding-bottom: 12px; }
+@keyframes popFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes popSheetIn { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .pop-backdrop, .pop.pop-sheet { animation: none !important; } }
+
 @keyframes slideInRight { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 @keyframes pageEnter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }

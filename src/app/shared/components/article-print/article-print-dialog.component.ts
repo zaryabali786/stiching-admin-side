@@ -30,7 +30,7 @@ import { SheetMode, buildArticleSheets } from './article-sheet';
 
       <div #stage class="apd-stage">
         <div class="apd-paper" [style.width.px]="paper().w * scale()" [style.height.px]="paper().h * scale()">
-          <iframe #frame class="apd-frame" title="Print preview" [srcdoc]="html()" [style.width.px]="paper().w" [style.height.px]="paper().h" [style.transform]="'scale(' + scale() + ')'"></iframe>
+          <iframe #frame class="apd-frame" title="Print preview" sandbox="allow-same-origin allow-modals" [srcdoc]="html()" [style.width.px]="paper().w" [style.height.px]="paper().h" [style.transform]="'scale(' + scale() + ')'"></iframe>
         </div>
       </div>
 

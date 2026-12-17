@@ -36,7 +36,7 @@ import { apiErrorMessage } from '../../core/services/api.service';
             <div class="alert ok" role="status">Your password was changed. You can log in now.</div>
             <a class="btn btn-primary submit" routerLink="/login">Log in</a>
           } @else {
-            <p class="sub">Use at least 8 characters.</p>
+            <p class="sub">Use at least 10 characters.</p>
             @if (error()) { <div class="alert" role="alert">{{ error() }}</div> }
             <form (ngSubmit)="submit()" novalidate>
               <div class="field">
@@ -72,7 +72,7 @@ export class ResetPasswordPage {
 
   async submit(): Promise<void> {
     this.error.set(null);
-    if (this.password.length < 8) return void this.error.set('Password must be at least 8 characters long.');
+    if (this.password.length < 10) return void this.error.set('Password must be at least 10 characters long.');
     if (this.password !== this.confirm) return void this.error.set('The two passwords are not the same.');
     this.loading.set(true);
     try {
