@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { AudioRef, VoiceNote } from '../models/chat.models';
 import { ApprovalStatus } from '../utils/approval';
+import { decodeImage, encodeJpeg } from '../utils/image';
 import { ApiService } from './api.service';
 import { ListParams, OrderStatus, Paged } from '../models/api.models';
 
@@ -830,28 +831,16 @@ function readAsDataUrl(file: Blob): Promise<string> {
   });
 }
 
-/** Downscale an image to `maxDim` px on the long side and re-encode as JPEG. */
-export async function compressImage(file: File, maxDim = 1600, quality = 0.82): Promise<UploadFile> {
-  const src = await readAsDataUrl(file);
-  const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-    const el = new Image();
-    el.onload = () => resolve(el);
-    el.onerror = () => reject(new Error(`Could not open ${file.name}.`));
-    el.src = src;
-  });
-  const scale = Math.min(1, maxDim / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
-  const w = Math.max(1, Math.round(img.naturalWidth * scale));
-  const h = Math.max(1, Math.round(img.naturalHeight * scale));
-  const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return { name: file.name, dataUrl: src };
-  ctx.fillStyle = '#fff';
-  ctx.fillRect(0, 0, w, h);
-  ctx.drawImage(img, 0, 0, w, h);
-  const name = file.name.replace(/\.[^.]+$/, '') + '.jpg';
-  return { name, dataUrl: canvas.toDataURL('image/jpeg', quality) };
+/** Downscale an image to `maxDim` px on the long side and re-encode as JPEG (decoded small, so phones do not run out of memory). */
+export async function compressImage(file: File, maxDim = 1280, quality = 0.8): Promise<UploadFile> {
+  const img = await decodeImage(file, maxDim);
+  try {
+    const dataUrl = encodeJpeg(img, maxDim, quality, 220 * 1024);
+    if (!dataUrl) throw new Error('Could not process this photo on this device.');
+    return { name: file.name.replace(/\.[^.]+$/, '') + '.jpg', dataUrl };
+  } finally {
+    img.release();
+  }
 }
 
 /**
@@ -863,6 +852,7 @@ export async function filesToUploads(files: FileList | File[], opts: { allowVide
   for (const file of Array.from(files)) {
     if (file.type.startsWith('image/')) {
       out.push(await compressImage(file));
+      await new Promise((r) => setTimeout(r, 0)); // let the browser free the last photo before opening the next
     } else if (opts.allowVideo && file.type.startsWith('video/')) {
       if (file.size > MAX_VIDEO_BYTES) throw new Error(`${file.name} is larger than 8 MB. Record a shorter video.`);
       out.push({ name: file.name, dataUrl: await readAsDataUrl(file) });

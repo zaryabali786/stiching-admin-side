@@ -20,7 +20,7 @@ const RATES = [1, 1.5, 2];
   standalone: true,
   template: `
     <div class="vp" [class.mine]="mine()" role="group" aria-label="Voice message">
-      <audio #audio [src]="url()" preload="metadata" (timeupdate)="onTime()" (ended)="onEnded()" (pause)="playing.set(false)" (play)="playing.set(true)" (error)="onError()" (loadedmetadata)="onMeta()"></audio>
+      <audio #audio [src]="url()" preload="none" (timeupdate)="onTime()" (ended)="onEnded()" (pause)="playing.set(false)" (play)="playing.set(true)" (error)="onError()" (loadedmetadata)="onMeta()"></audio>
       @if (!supported()) {
         <span class="vp-broken" role="alert">This device can't play this voice message format.</span>
       } @else if (broken()) {

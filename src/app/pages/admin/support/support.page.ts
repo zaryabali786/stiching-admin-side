@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, DestroyRef, ElementRef, OnInit, effect, inject, signal, untracked, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, OnInit, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -42,14 +42,23 @@ interface Customer {
   customer_code: string | null;
 }
 
-/** General chat with customers (not about any order): conversations on the left, the open thread on the right. */
+const dayLabel = (d: Date): string => {
+  const today = new Date();
+  const yesterday = new Date();
+  yesterday.setDate(today.getDate() - 1);
+  if (d.toDateString() === today.toDateString()) return 'Today';
+  if (d.toDateString() === yesterday.toDateString()) return 'Yesterday';
+  return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: d.getFullYear() === today.getFullYear() ? undefined : 'numeric' });
+};
+
+/** General chat with customers (not about any order): conversations on the left, the open thread on the right; on a phone each takes the whole screen. */
 @Component({
   selector: 'app-admin-support',
   standalone: true,
   imports: [FormsModule, DatePipe, IonSpinner, TimeAgoPipe, VoicePlayerComponent],
   template: `
-    <div class="page">
-      <header class="page-header">
+    <div class="page" [class.has-thread]="!!currentId()">
+      <header class="page-header head">
         <div>
           <span class="eyebrow">Customers</span>
           <h1>Support chat</h1>
@@ -57,24 +66,31 @@ interface Customer {
         </div>
       </header>
 
-      <div class="layout" [class.open]="!!current()">
+      <div class="layout" [class.open]="!!currentId()">
         <section class="card list-col" aria-label="Conversations">
-          <input class="input" type="search" placeholder="Search name, email or code…" aria-label="Search conversations" [ngModel]="search()" (ngModelChange)="onSearch($event)" />
-          @if (loading()) {
-            <div class="center"><ion-spinner name="crescent"></ion-spinner></div>
+          <label class="search">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm9 16-4-4"/></svg>
+            <input type="search" placeholder="Search name, email or code…" aria-label="Search conversations" [ngModel]="search()" (ngModelChange)="onSearch($event)" />
+          </label>
+          @if (loading() && !conversations().length) {
+            <ul class="convs" aria-hidden="true">
+              @for (i of [1, 2, 3, 4, 5]; track i) {
+                <li class="conv skel"><span class="avatar sk"></span><span class="txt"><span class="sk line w60"></span><span class="sk line w90"></span></span></li>
+              }
+            </ul>
           } @else if (!conversations().length) {
-            <p class="muted none">No customer has written yet.</p>
+            <p class="muted none">{{ search() ? 'No conversation matches your search.' : 'No customer has written yet.' }}</p>
           } @else {
             <ul class="convs">
               @for (c of conversations(); track c.customer_id) {
                 <li>
-                  <button type="button" class="conv" [class.active]="c.customer_id === currentId()" (click)="select(c.customer_id)">
-                    <span class="avatar" aria-hidden="true">{{ (c.customer_name || c.email || '?').charAt(0).toUpperCase() }}</span>
+                  <button type="button" class="conv" [class.active]="c.customer_id === currentId()" [class.unread-row]="c.unread > 0" (click)="select(c.customer_id)">
+                    <span class="avatar" aria-hidden="true">{{ initial(c.customer_name, c.email) }}</span>
                     <span class="txt">
                       <span class="top"><strong>{{ c.customer_name || c.email }}</strong><time>{{ c.last_at | timeAgo }}</time></span>
                       <span class="prev">{{ c.last_role === 'admin' ? 'You: ' : '' }}{{ c.last_body }}</span>
                     </span>
-                    @if (c.unread > 0) { <span class="unread">{{ c.unread }}</span> }
+                    @if (c.unread > 0) { <span class="unread" [attr.aria-label]="c.unread + ' unread'">{{ c.unread }}</span> }
                   </button>
                 </li>
               }
@@ -83,35 +99,50 @@ interface Customer {
         </section>
 
         <section class="card thread-col" aria-label="Conversation">
-          @if (current(); as cu) {
+          @if (currentId()) {
             <div class="thread-head">
-              <button type="button" class="back" (click)="select(null)" aria-label="Back to conversations">‹</button>
-              <div>
-                <strong>{{ cu.full_name || cu.email }}</strong>
-                <span class="muted small">{{ cu.customer_code }}@if (cu.email) { · {{ cu.email }} }</span>
+              <button type="button" class="back" (click)="select(null)" aria-label="Back to conversations">
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m15 5-7 7 7 7"/></svg>
+              </button>
+              <span class="avatar sm" aria-hidden="true">{{ initial(headName(), null) }}</span>
+              <div class="who">
+                <strong>{{ headName() }}</strong>
+                <span class="muted small">{{ headSub() }}</span>
               </div>
             </div>
             <div class="msgs" #msgsEl role="log" aria-live="polite">
-              @if (threadLoading()) {
-                <div class="center"><ion-spinner name="crescent"></ion-spinner></div>
+              @if (hasMore()) {
+                <button type="button" class="earlier" (click)="loadEarlier()" [disabled]="earlierLoading()">
+                  @if (earlierLoading()) { <ion-spinner name="crescent" /> } Load earlier messages
+                </button>
               }
-              @for (m of messages(); track m.id) {
-                <div class="row" [class.mine]="m.sender_role === 'admin'">
+              @if (threadLoading() && !messages().length) {
+                <div class="sk-thread" aria-hidden="true">
+                  <span class="sk bub l"></span><span class="sk bub r"></span><span class="sk bub l short"></span><span class="sk bub r short"></span>
+                </div>
+              } @else if (!messages().length) {
+                <p class="center muted">No messages yet.</p>
+              }
+              @for (it of items(); track it.m.id) {
+                @if (it.day) { <div class="day"><span>{{ it.day }}</span></div> }
+                <div class="row" [class.mine]="it.m.sender_role === 'admin'">
                   <div class="bubble">
-                    @if (m.kind === 'voice' && m.audio) {
-                      <app-voice-player [url]="m.audio.url" [duration]="m.audio.duration ?? 0" [mime]="m.audio.mime" [mine]="m.sender_role === 'admin'" />
+                    @if (it.m.kind === 'voice' && it.m.audio) {
+                      <app-voice-player [url]="it.m.audio.url" [duration]="it.m.audio.duration ?? 0" [mime]="it.m.audio.mime" [mine]="it.m.sender_role === 'admin'" />
                     } @else {
-                      <span class="body">{{ m.body }}</span>
+                      <span class="body">{{ it.m.body }}</span>
                     }
-                    <span class="meta">{{ m.created_at | date: 'MMM d, h:mm a' }}@if (m.sender_role === 'admin' && m.read_at) { · seen }</span>
+                    <span class="meta">{{ it.m.created_at | date: 'h:mm a' }}@if (it.m.sender_role === 'admin' && it.m.read_at) { · seen }</span>
                   </div>
                 </div>
               }
             </div>
             <form class="composer" (ngSubmit)="send()">
-              <textarea class="textarea" rows="2" maxlength="4000" placeholder="Write a reply…" aria-label="Reply" name="reply" [ngModel]="text()" (ngModelChange)="text.set($event)" (keydown.enter)="onEnter($any($event))"></textarea>
-              <button type="submit" class="btn btn-primary" [disabled]="!text().trim() || sending()">
-                @if (sending()) { <ion-spinner name="crescent" /> } Send
+              <textarea #box class="textarea" rows="1" maxlength="4000" placeholder="Write a reply…" aria-label="Reply" name="reply" [ngModel]="text()" (ngModelChange)="text.set($event); grow(box)" (keydown.enter)="onEnter($any($event))"></textarea>
+              <button type="submit" class="send" [disabled]="!text().trim() || sending()" aria-label="Send reply">
+                @if (sending()) { <ion-spinner name="crescent" /> } @else {
+                  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12 2-12 2z"/></svg>
+                }
               </button>
             </form>
           } @else {
@@ -125,32 +156,61 @@ interface Customer {
     .layout { display: grid; grid-template-columns: 340px 1fr; gap: 16px; min-height: 60vh; }
     .list-col, .thread-col { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
     .thread-col { height: 70vh; }
+    .search { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; border: 1px solid var(--c-line); border-radius: 12px; background: var(--c-surface); color: var(--c-muted); }
+    .search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 16px; color: var(--c-ink); }
+    .search:focus-within { border-color: var(--c-dark-2); }
     .convs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; }
-    .conv { width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px; text-align: left; border: 1px solid var(--c-line); border-radius: 12px; background: var(--c-surface); cursor: pointer; font: inherit; color: inherit; }
+    .conv { width: 100%; min-height: 64px; display: flex; align-items: center; gap: 12px; padding: 10px 12px; text-align: left; border: 1px solid var(--c-line); border-radius: 14px; background: var(--c-surface); cursor: pointer; font: inherit; color: inherit; }
     .conv.active, .conv:hover { border-color: var(--c-dark-2); }
-    .avatar { flex: none; width: 38px; height: 38px; border-radius: 50%; background: var(--c-dark-2); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; }
-    .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .conv.unread-row .prev { color: var(--c-ink); font-weight: 600; }
+    .conv.skel { cursor: default; border-color: transparent; }
+    .avatar { flex: none; width: 42px; height: 42px; border-radius: 50%; background: var(--c-dark-2); color: var(--portal-on-primary, #fff); display: flex; align-items: center; justify-content: center; font-weight: 700; }
+    .avatar.sm { width: 36px; height: 36px; font-size: 14px; }
+    .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
     .top { display: flex; justify-content: space-between; gap: 8px; time { font-size: 11px; color: var(--c-muted); flex: none; } strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
     .prev { font-size: 13px; color: var(--c-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .unread { flex: none; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--c-danger, #c63d2a); color: #fff; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
-    .thread-head { display: flex; align-items: center; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--c-line); div { display: flex; flex-direction: column; } }
-    .back { display: none; border: 0; background: transparent; font-size: 28px; line-height: 1; cursor: pointer; }
-    .msgs { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 4px; }
+    .sk { display: block; background: linear-gradient(90deg, var(--c-hover, #eee) 25%, rgba(255,255,255,.7) 50%, var(--c-hover, #eee) 75%); background-size: 200% 100%; animation: sk 1.2s linear infinite; border-radius: 8px; }
+    .avatar.sk { background-color: var(--c-hover, #eee); }
+    .sk.line { height: 11px; } .w60 { width: 60%; } .w90 { width: 90%; }
+    @keyframes sk { to { background-position: -200% 0; } }
+    .sk-thread { display: flex; flex-direction: column; gap: 10px; padding: 6px 0; }
+    .sk.bub { height: 44px; width: 62%; border-radius: 16px; } .sk.bub.r { align-self: flex-end; } .sk.bub.short { width: 38%; height: 36px; }
+    .thread-head { display: flex; align-items: center; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--c-line); }
+    .who { display: flex; flex-direction: column; min-width: 0; strong, span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
+    .back { display: none; flex: none; width: 40px; height: 40px; margin-left: -6px; border: 0; border-radius: 50%; background: transparent; color: var(--c-ink); cursor: pointer; align-items: center; justify-content: center; }
+    .back:active { background: var(--c-hover); }
+    .msgs { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 6px; padding: 6px 4px; }
+    .earlier { align-self: center; border: 1px solid var(--c-line); background: var(--c-surface); border-radius: 999px; padding: 7px 14px; font: inherit; font-size: 13px; color: var(--c-ink); cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+    .day { align-self: center; margin: 8px 0 2px; span { font-size: 11.5px; font-weight: 600; color: var(--c-muted); background: var(--c-hover, #f1f1f1); border-radius: 999px; padding: 3px 10px; } }
     .row { display: flex; }
     .row.mine { justify-content: flex-end; }
-    .bubble { max-width: 70%; padding: 9px 12px; border-radius: 14px; background: var(--c-surface-3, #eee); display: flex; flex-direction: column; gap: 3px; }
-    .mine .bubble { background: var(--c-dark-2); color: #fff; }
-    .body { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.4; }
+    .bubble { max-width: min(78%, 520px); padding: 9px 12px 6px; border-radius: 16px 16px 16px 4px; background: var(--c-surface-3, #eee); color: var(--c-ink); display: flex; flex-direction: column; gap: 3px; }
+    .mine .bubble { background: var(--c-dark-2); color: var(--portal-on-primary, #fff); border-radius: 16px 16px 4px 16px; }
+    .body { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.4; font-size: 15px; }
     .meta { font-size: 11px; opacity: 0.7; align-self: flex-end; }
-    .composer { display: flex; gap: 10px; align-items: flex-end; border-top: 1px solid var(--c-line); padding-top: 10px; textarea { flex: 1; resize: none; } }
+    .composer { display: flex; gap: 8px; align-items: flex-end; border-top: 1px solid var(--c-line); padding-top: 10px; }
+    .composer textarea { flex: 1; min-width: 0; resize: none; max-height: 140px; min-height: 44px; border-radius: 22px; padding: 11px 16px; font-size: 16px; line-height: 1.35; }
+    .send { flex: none; width: 46px; height: 46px; border: 0; border-radius: 50%; background: var(--c-dark-2); color: var(--portal-on-primary, #fff); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .send:disabled { opacity: .4; cursor: default; }
     .center { margin: auto; padding: 24px; text-align: center; }
     .none { padding: 12px; }
+
+    /* Phone / tablet: one screen at a time. The conversation list, then the open chat fills the whole screen like a messaging app. */
     @media (max-width: 800px) {
       .layout { grid-template-columns: 1fr; }
       .layout.open .list-col { display: none; }
       .layout:not(.open) .thread-col { display: none; }
-      .back { display: block; }
+      .page.has-thread .head { display: none; }
+      .thread-col { position: fixed; inset: 0; z-index: 950; height: auto; border-radius: 0; border: 0; gap: 0; padding: 0; background: var(--c-bg, #fff); box-shadow: none; }
+      .thread-head { padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px; background: var(--c-surface); }
+      .msgs { padding: 10px 12px; background: var(--c-bg, #f7f7f7); }
+      .composer { padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)); background: var(--c-surface); }
+      .back { display: flex; }
+      .bubble { max-width: 84%; }
+      .list-col { padding: 12px; }
     }
+    @media (prefers-reduced-motion: reduce) { .sk { animation: none; } }
   `,
 })
 export class AdminSupportPage implements OnInit {
@@ -171,13 +231,52 @@ export class AdminSupportPage implements OnInit {
   readonly threadLoading = signal(false);
   readonly text = signal('');
   readonly sending = signal(false);
+  readonly hasMore = signal(false);
+  readonly earlierLoading = signal(false);
+  /** Threads already opened this session: opening one again shows it at once, then refreshes quietly. */
+  private cache = new Map<string, { customer: Customer; messages: SupportMsg[]; hasMore: boolean }>();
+  private static readonly PAGE = 30;
+
+  /** Messages with a day label before the first message of each day. */
+  readonly items = computed(() => {
+    let last = '';
+    return this.messages().map((m) => {
+      const d = new Date(m.created_at);
+      const key = d.toDateString();
+      const day = key === last ? null : dayLabel(d);
+      last = key;
+      return { m, day };
+    });
+  });
+
+  initial(name: string | null | undefined, email: string | null | undefined): string {
+    return (name || email || '?').trim().charAt(0).toUpperCase() || '?';
+  }
+  headName(): string {
+    const c = this.current();
+    const row = this.conversations().find((x) => x.customer_id === this.currentId());
+    return c?.full_name || c?.email || row?.customer_name || row?.email || 'Customer';
+  }
+  headSub(): string {
+    const c = this.current();
+    const row = this.conversations().find((x) => x.customer_id === this.currentId());
+    const code = c?.customer_code ?? row?.customer_code;
+    const email = c?.email ?? row?.email;
+    return [code, email].filter(Boolean).join(' · ');
+  }
+  grow(el: HTMLTextAreaElement): void {
+    el.style.height = 'auto';
+    el.style.height = Math.min(el.scrollHeight, 140) + 'px';
+  }
   private msgsEl = viewChild<ElementRef<HTMLElement>>('msgsEl');
   private searchTimer?: ReturnType<typeof setTimeout>;
+  private keepScroll = false;
 
   constructor() {
     effect(() => {
       this.messages();
       untracked(() => setTimeout(() => {
+        if (this.keepScroll) return;
         const el = this.msgsEl()?.nativeElement;
         if (el) el.scrollTop = el.scrollHeight;
       }));
@@ -233,19 +332,63 @@ export class AdminSupportPage implements OnInit {
     if (!id) {
       this.current.set(null);
       this.messages.set([]);
+      this.hasMore.set(false);
       return;
     }
-    if (!silent) this.threadLoading.set(true);
-    this.api.get<{ customer: Customer; messages: SupportMsg[] }>(`/admin/support/${id}/messages`, { limit: 100 }).subscribe({
+    const cached = this.cache.get(id);
+    if (cached) {
+      // seen before: show it at once, refresh in the background
+      this.current.set(cached.customer);
+      this.messages.set(cached.messages);
+      this.hasMore.set(cached.hasMore);
+      this.threadLoading.set(false);
+    } else {
+      this.current.set(null);
+      this.messages.set([]);
+      this.hasMore.set(false);
+      if (!silent) this.threadLoading.set(true);
+    }
+    this.api.get<{ customer: Customer; messages: SupportMsg[]; hasMore?: boolean }>(`/admin/support/${id}/messages`, { limit: AdminSupportPage.PAGE }).subscribe({
       next: (r) => {
+        const more = !!r.hasMore;
+        this.cache.set(id, { customer: r.customer, messages: r.messages, hasMore: more });
         if (this.currentId() !== id) return;
         this.current.set(r.customer);
-        this.messages.set(r.messages);
+        // keep what was loaded earlier by "Load earlier" when the fresh page overlaps it
+        const known = this.messages();
+        const firstFresh = r.messages[0]?.created_at;
+        const older = firstFresh ? known.filter((m) => m.created_at < firstFresh) : [];
+        this.messages.set([...older, ...r.messages]);
+        this.hasMore.set(older.length ? this.hasMore() : more);
         this.threadLoading.set(false);
         this.markRead(id);
       },
       error: (e) => {
         this.threadLoading.set(false);
+        this.ui.error(e);
+      },
+    });
+  }
+
+  loadEarlier(): void {
+    const id = this.currentId();
+    const oldest = this.messages()[0]?.created_at;
+    if (!id || !oldest || this.earlierLoading()) return;
+    this.earlierLoading.set(true);
+    this.api.get<{ messages: SupportMsg[]; hasMore?: boolean }>(`/admin/support/${id}/messages`, { limit: AdminSupportPage.PAGE, before: oldest }).subscribe({
+      next: (r) => {
+        this.earlierLoading.set(false);
+        if (this.currentId() !== id) return;
+        const el = this.msgsEl()?.nativeElement;
+        const keep = el ? el.scrollHeight - el.scrollTop : 0;
+        this.keepScroll = true;
+        this.messages.update((l) => [...r.messages.filter((m) => !l.some((x) => x.id === m.id)), ...l]);
+        this.hasMore.set(!!r.hasMore);
+        // stay where the reader was, not at the newest message
+        setTimeout(() => { if (el) el.scrollTop = el.scrollHeight - keep; this.keepScroll = false; });
+      },
+      error: (e) => {
+        this.earlierLoading.set(false);
         this.ui.error(e);
       },
     });
@@ -284,6 +427,8 @@ export class AdminSupportPage implements OnInit {
       next: ({ message }) => {
         this.sending.set(false);
         this.text.set('');
+        const ta = document.querySelector<HTMLTextAreaElement>('.composer textarea');
+        if (ta) ta.style.height = 'auto';
         this.messages.update((l) => (l.some((x) => x.id === message.id) ? l : [...l, message]));
         this.loadList(true);
       },

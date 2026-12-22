@@ -4,6 +4,7 @@ import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebView;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -20,6 +21,7 @@ public class MainActivity extends BridgeActivity {
     private int lastRight = 0;
     private int lastBottom = 0;
     private int lastLeft = 0;
+    private long lastRendererLost = 0;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -119,6 +121,26 @@ public class MainActivity extends BridgeActivity {
                 public void onPageLoaded(WebView view) {
                     super.onPageLoaded(view);
                     injectSafeAreaCSS(lastTop, lastRight, lastBottom, lastLeft);
+                }
+
+                /**
+                 * The system killed the web view's own process (it ran out of memory, e.g. while a big photo was being prepared).
+                 * Capacitor answers "not handled" by default, and then Android closes the whole app: that was the crash after
+                 * choosing a photo. Answer "handled" and rebuild the screen instead, so the person lands back in the app.
+                 */
+                @Override
+                public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+                    long now = System.currentTimeMillis();
+                    boolean again = now - lastRendererLost < 4000; // it died again straight away: stop, do not loop
+                    lastRendererLost = now;
+                    runOnUiThread(() -> {
+                        if (again) {
+                            finish();
+                        } else {
+                            recreate();
+                        }
+                    });
+                    return true;
                 }
             });
         }

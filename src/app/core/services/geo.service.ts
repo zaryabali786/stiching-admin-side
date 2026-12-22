@@ -1,17 +1,18 @@
 import { Injectable } from '@angular/core';
+import { environment } from '../../../environments/environment';
 
 /**
- * Countries, states and cities for the address pickers, from the free CountriesNow API (https://countriesnow.space).
+ * Countries, states and cities for the address pickers, from the free CountriesNow API (https://countriesnow.space), asked through our own server (`/api/geo/*`), which caches the lists:
+ * phones calling CountriesNow directly hit its per-address limit ("Too Many Requests").
  *
  *   countries()            every country name
  *   states(country)        the states / provinces of a country (empty for a country without any)
  *   cities(country, state) the cities of a state, or of the whole country when no state is given
  *
- * The API is public and sends no credentials, so these calls use `fetch` directly (the app's HTTP interceptors would add the
- * signed-in user's token to a request meant for another site). Answers are kept in memory and in localStorage (30 days), so a list is
+ * These calls are public and use `fetch` directly, without the signed-in user's token. Answers are kept in memory and in localStorage (30 days), so a list is
  * downloaded once. Every call rejects when the API cannot be reached: the picker then lets the person type the value instead.
  */
-const BASE = 'https://countriesnow.space/api/v0.1';
+const BASE = `${environment.apiUrl}/geo`;
 const CACHE_PREFIX = 'v360_geo_v1:';
 const TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const TIMEOUT_MS = 20_000;

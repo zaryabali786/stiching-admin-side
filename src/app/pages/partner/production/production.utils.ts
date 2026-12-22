@@ -1,4 +1,5 @@
 import { ProductionStage, UploadFile } from '../../../core/services/production.service';
+import { decodeImage, encodeJpeg } from '../../../core/utils/image';
 
 /** Column / step metadata shared by the board and the job card page. */
 export interface StageMeta {
@@ -111,13 +112,9 @@ export async function prepareUpload(file: File): Promise<PreparedUpload> {
     return { name: file.name, dataUrl: await readAsDataUrl(file), kind: 'video' };
   }
   if (!file.type.startsWith('image/')) throw new Error(`${file.name} is not a photo or video.`);
-  const original = await readAsDataUrl(file);
-  try {
-    const dataUrl = await compressImage(original, 1600, 0.82);
-    return { name: file.name.replace(/\.[^.]+$/, '') + '.jpg', dataUrl, kind: 'image' };
-  } catch {
-    return { name: file.name, dataUrl: original, kind: 'image' };
-  }
+  // decoded small and squeezed to ~220 KB: a phone photo never travels as megabytes
+  const dataUrl = (await compressPhoto(file, 1280, 0.8, 220 * 1024)).dataUrl;
+  return { name: file.name.replace(/\.[^.]+$/, '') + '.jpg', dataUrl, kind: 'image' };
 }
 
 function readAsDataUrl(file: File): Promise<string> {
@@ -129,26 +126,15 @@ function readAsDataUrl(file: File): Promise<string> {
   });
 }
 
-function compressImage(dataUrl: string, maxSide: number, quality: number): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => {
-      const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
-      const w = Math.max(1, Math.round(img.naturalWidth * scale));
-      const h = Math.max(1, Math.round(img.naturalHeight * scale));
-      const canvas = document.createElement('canvas');
-      canvas.width = w;
-      canvas.height = h;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return reject(new Error('Canvas not supported'));
-      ctx.fillStyle = '#fff';
-      ctx.fillRect(0, 0, w, h);
-      ctx.drawImage(img, 0, 0, w, h);
-      resolve(canvas.toDataURL('image/jpeg', quality));
-    };
-    img.onerror = () => reject(new Error('Could not decode image'));
-    img.src = dataUrl;
-  });
+async function compressPhoto(file: File, maxSide: number, quality: number, targetBytes: number): Promise<{ dataUrl: string }> {
+  const img = await decodeImage(file, maxSide);
+  try {
+    const dataUrl = encodeJpeg(img, maxSide, quality, targetBytes);
+    if (!dataUrl) throw new Error('Could not process this photo on this device.');
+    return { dataUrl };
+  } finally {
+    img.release();
+  }
 }
 
 // ───────────────────────── Article status ─────────────────────────

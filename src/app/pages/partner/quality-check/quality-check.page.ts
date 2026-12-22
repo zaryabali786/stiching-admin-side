@@ -1,3 +1,5 @@
+import { AuthService } from '../../../core/services/auth.service';
+import { ScanReceiveComponent } from '../../../shared/components/scan-receive/scan-receive.component';
 import { CanDirective } from '../../../shared/can.directive';
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -44,7 +46,7 @@ export interface QcOrderGroup {
 @Component({
   selector: 'app-partner-quality-check',
   standalone: true,
-  imports: [CanDirective, FormsModule, RouterLink, IonSpinner, DayPipe, EmptyStateComponent, PaginationComponent, SearchInputComponent, StatusBadgeComponent, VoiceNotePlayComponent, ApprovalChipComponent],
+  imports: [CanDirective, FormsModule, RouterLink, IonSpinner, DayPipe, EmptyStateComponent, PaginationComponent, SearchInputComponent, StatusBadgeComponent, VoiceNotePlayComponent, ApprovalChipComponent, ScanReceiveComponent],
   templateUrl: './quality-check.page.html',
   styleUrls: ['./quality-check.page.scss'],
 })
@@ -52,6 +54,7 @@ export class PartnerQualityCheckPage implements OnInit {
   readonly lang = inject(LanguageService);
   private partner = inject(PartnerService);
   private ui = inject(UiService);
+  private auth = inject(AuthService);
   private badges = inject(BadgeService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
@@ -60,6 +63,8 @@ export class PartnerQualityCheckPage implements OnInit {
   readonly tabs = TABS;
   readonly maxPhotos = MAX_PHOTOS;
 
+  readonly scanOpen = signal(false);
+  readonly canScan = computed(() => this.auth.canAny('production.scan', 'quality.scan'));
   readonly tab = signal<QcStatus>('pending');
   readonly search = signal('');
   readonly cards = signal<JobCard[]>([]);
@@ -157,6 +162,11 @@ export class PartnerQualityCheckPage implements OnInit {
 
   retry(): void {
     this.reload$.next();
+  }
+
+  /** After a scan the queue changes: show it without the loading flash. */
+  reload(): void {
+    this.refresh();
   }
 
   private refresh(): void {

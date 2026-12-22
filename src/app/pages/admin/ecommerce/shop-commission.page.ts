@@ -1,4 +1,6 @@
 import { DatePipe, NgClass } from '@angular/common';
+import { ExportMenuComponent } from '../../../shared/components/export-menu.component';
+import { parseCsv, saveRowsAsPdf } from '../../../core/utils/export';
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -32,7 +34,7 @@ const STATUSES = ['estimated', 'pending', 'settled', 'reversed', 'disputed'] as 
   selector: 'app-admin-shop-commission',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, NgClass, FormsModule, PaginationComponent, EmptyStateComponent],
+  imports: [DatePipe, NgClass, FormsModule, PaginationComponent, EmptyStateComponent, ExportMenuComponent],
   styleUrls: ['./ecommerce.page.scss'],
   template: `
     <div class="page">
@@ -42,7 +44,7 @@ const STATUSES = ['estimated', 'pending', 'settled', 'reversed', 'disputed'] as 
           <h1>Commission &amp; reconciliation</h1>
           <p class="subtitle">Per brand order: the customer's payment, our commission and what we owe the brand. Commission only counts as settled once you record the settlement.</p>
         </div>
-        <button type="button" class="btn" [disabled]="exporting()" (click)="exportCsv()">{{ exporting() ? 'Preparing…' : 'Export CSV' }}</button>
+        <app-export-menu [busy]="exporting()" (csv)="exportCsv()" (pdf)="exportPdf()" />
       </header>
 
       <div class="filters">
@@ -345,6 +347,22 @@ export class AdminShopCommissionPage implements OnInit {
     this.shop.settlements({ store: this.query().store, limit: 100 }).subscribe({
       next: (r) => this.settlements.set(r.items),
       error: (err) => this.ui.error(err, 'Could not load the settlements.'),
+    });
+  }
+
+  exportPdf(): void {
+    const q = this.query();
+    this.exporting.set(true);
+    this.shop.exportCsv({ store: q.store, status: q.status, from: q.from, to: q.to }).subscribe({
+      next: (blob) => {
+        blob.text().then((text) => saveRowsAsPdf('Commission & reconciliation', parseCsv(text), `shop-commission-${new Date().toISOString().slice(0, 10)}.pdf`))
+          .catch(() => this.ui.error('Could not make the PDF.'))
+          .finally(() => this.exporting.set(false));
+      },
+      error: (err) => {
+        this.exporting.set(false);
+        this.ui.error(err, 'Could not export the report.');
+      },
     });
   }
 

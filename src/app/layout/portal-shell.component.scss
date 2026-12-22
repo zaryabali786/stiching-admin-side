@@ -541,6 +541,7 @@
   }
 
   .hamburger { display: inline-flex; }
+  .shell.no-drawer .hamburger, .shell.no-drawer .sidebar, .shell.no-drawer .scrim { display: none !important; }
   .topbar { padding: var(--sat) 12px 0; gap: 10px; }
   .quick-search { width: auto; flex: 1; kbd { display: none; } }
   .title-block .crumb, .title-block .crumb-sep { display: none; }
@@ -663,4 +664,100 @@
   .pm-ico { width: 28px; height: 28px; border-radius: 9px; }
   .pm-text small { display: none; }
   .pm-text b { font-size: 12px; max-width: 54px; }
+}
+
+
+/* ───────── Footer bar + phone layout (both portals) ───────── */
+.bottom-nav { display: none; }
+.msg-top { display: none; position: relative; text-decoration: none; }
+
+@media (max-width: 1024px) {
+  .shell {
+    /* the footer bar replaces the floating Messages button; Messages moves to the top bar next to Notifications */
+    .messages-fab { display: none; }
+    .msg-top {
+      display: inline-flex;
+      ion-icon { font-size: 20px; }
+      &.on { background: var(--c-green-soft); border-color: transparent; color: var(--c-green); }
+    }
+    .msg-dot {
+      position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 5px;
+      border-radius: 9px; background: var(--c-red); color: #fff; font-size: 10.5px; font-weight: 700;
+      display: grid; place-items: center; border: 2px solid var(--c-surface); line-height: 1;
+    }
+
+    &.has-footer .portal-content { padding-bottom: calc(var(--safe-bottom) + 92px); }
+
+    .bottom-nav {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      z-index: 700; /* under dialogs and pop-ups (1000+), over the page */
+      padding: 6px 6px calc(6px + var(--safe-bottom));
+      background: color-mix(in srgb, var(--c-surface) 94%, transparent);
+      -webkit-backdrop-filter: saturate(1.4) blur(16px);
+      backdrop-filter: saturate(1.4) blur(16px);
+      border-top: 1px solid var(--c-line);
+      box-shadow: 0 -8px 28px rgba(15, 34, 25, 0.08);
+    }
+
+    .tab {
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      padding: 4px 2px 2px; min-width: 0;
+      color: var(--c-muted); text-decoration: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: color 0.18s ease;
+
+      .tab-pill {
+        position: relative; width: 58px; height: 32px; border-radius: 16px;
+        display: grid; place-items: center;
+        transition: background 0.2s ease, transform 0.15s ease;
+        ion-icon { font-size: 23px; transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
+      }
+      .tab-label.urdu { font-family: var(--font-urdu); font-size: 12.5px; font-weight: 600; }
+      .tab-label { font-size: 11px; font-weight: 600; letter-spacing: 0.01em; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+      &:active .tab-pill { transform: scale(0.94); }
+      &:focus-visible { outline: none; .tab-pill { box-shadow: var(--focus-ring); } }
+
+      &.active {
+        color: var(--c-green);
+        .tab-pill { background: var(--c-green-soft); ion-icon { transform: translateY(-1px) scale(1.05); } }
+        .tab-label { font-weight: 700; }
+      }
+    }
+
+    .tab-badge {
+      position: absolute; top: -3px; right: 2px; min-width: 18px; height: 18px; padding: 0 5px;
+      border-radius: 9px; background: var(--c-amber); color: #fff; font-size: 10.5px; font-weight: 700; line-height: 1;
+      display: grid; place-items: center; border: 2px solid var(--c-surface);
+      &.red { background: var(--c-red); }
+    }
+  }
+}
+
+/* narrow phones: the pill shrinks so five tabs always fit */
+@media (max-width: 360px) {
+  .shell .tab .tab-pill { width: 46px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shell .tab, .shell .tab .tab-pill, .shell .tab ion-icon { transition: none; }
+}
+
+/* Scan QR button for floor staff: a round button above the footer, phone only (the page header has the same button on a desktop) */
+.scan-fab { display: none; }
+@media (max-width: 1024px) {
+  .scan-fab {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    position: fixed; right: 16px; bottom: calc(var(--safe-bottom, 0px) + 86px); z-index: 720;
+    height: 52px; padding: 0 18px 0 14px; border: 0; border-radius: 999px; cursor: pointer;
+    background: var(--c-dark-2); color: var(--portal-on-primary, #fff); font: inherit; font-weight: 700; font-size: 15px;
+    box-shadow: 0 6px 18px rgba(15, 34, 25, .28);
+  }
+  .scan-fab ion-icon { font-size: 22px; }
+  .scan-fab:active { transform: scale(.96); }
+  .shell:not(.has-footer) .scan-fab { bottom: calc(var(--safe-bottom, 0px) + 20px); }
 }
