@@ -55,7 +55,7 @@ export const adminGuard = roleGuard('admin');
 export const adminModuleGuard: CanActivateFn = (route) => {
   const auth = inject(AuthService);
   const router = inject(Router);
-  if (auth.isFullAdmin()) return true;
+  if (auth.isFullAdmin() || route.data['anyAdmin']) return true;
   const needed = route.data['adminModule'] as string | undefined;
   return needed && auth.canAdminModule(needed) ? true : router.createUrlTree(['/forbidden']);
 };

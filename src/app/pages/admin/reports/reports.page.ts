@@ -9,13 +9,15 @@ import { UiService } from '../../../core/services/ui.service';
 import { HumanizePipe, PkrPipe } from '../../../shared/pipes';
 import { EmptyStateComponent } from '../../../shared/components/empty-state.component';
 import { intParam, setQuery } from '../admin-list';
+import { ExportMenuComponent } from '../../../shared/components/export-menu.component';
+import { rowsToCsv, saveBlobAs, saveRowsAsPdf } from '../../../core/utils/export';
 
 const MONTH_OPTIONS = [3, 6, 12];
 
 @Component({
   selector: 'app-admin-reports',
   standalone: true,
-  imports: [DecimalPipe, PkrPipe, HumanizePipe, EmptyStateComponent],
+  imports: [DecimalPipe, PkrPipe, HumanizePipe, EmptyStateComponent, ExportMenuComponent],
   templateUrl: './reports.page.html',
   styleUrls: ['./reports.page.scss'],
 })
@@ -107,24 +109,33 @@ export class AdminReportsPage implements OnInit {
     return revenue > 0 ? Math.round((margin / revenue) * 100) : 0;
   }
 
-  exportCsv(): void {
+  private reportRows(): (string | number)[][] | null {
     const d = this.data();
-    if (!d) return;
-    const rows: (string | number)[][] = [
+    if (!d) return null;
+    return [
       ['Month', 'Key', 'Orders', 'Revenue PKR', 'Partner payout PKR', 'Margin PKR', 'Margin %'],
       ...d.monthly.map((m) => [m.month, m.key, m.orders, m.revenue, m.payout, m.margin, this.pct(m.margin, m.revenue)]),
       ['Total', '', d.totals.orders, d.totals.revenuePkr, d.totals.partnerPayoutPkr, d.totals.marginPkr, d.totals.marginPct],
     ];
-    const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
-    const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `report-${d.monthly[0]?.key || 'start'}-to-${d.monthly[d.monthly.length - 1]?.key || 'end'}.csv`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  private reportName(ext: string): string {
+    const m = this.data()?.monthly || [];
+    return `report-${m[0]?.key || 'start'}-to-${m[m.length - 1]?.key || 'end'}.${ext}`;
+  }
+
+  exportCsv(): void {
+    const rows = this.reportRows();
+    if (!rows) return;
+    saveBlobAs(new Blob([rowsToCsv(rows)], { type: 'text/csv;charset=utf-8' }), this.reportName('csv'));
     this.ui.success('CSV downloaded.');
+  }
+
+  exportPdf(): void {
+    const rows = this.reportRows();
+    if (!rows) return;
+    saveRowsAsPdf('Revenue report', rows.map((r, i) => (i === 0 ? r : r.map((v, c) => (c >= 3 && c <= 5 && typeof v === 'number' ? v.toLocaleString() : v)))), this.reportName('pdf'), `Last ${this.months()} months`)
+      .then(() => this.ui.success('PDF downloaded.'))
+      .catch(() => this.ui.error('Could not make the PDF.'));
   }
 }

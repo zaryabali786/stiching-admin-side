@@ -81,6 +81,8 @@ export const routes: Routes = [
       { path: 'support', data: { adminModule: 'support', title: 'Support chat' }, title: 'Support chat · Admin', loadComponent: () => import('./pages/admin/support/support.page').then((m) => m.AdminSupportPage) },
       { path: 'users', data: { title: 'Users' }, title: 'Users · Admin', loadComponent: () => import('./pages/admin/users/users.page').then((m) => m.AdminUsersPage) },
       { path: 'roles', data: { title: 'Roles and permissions' }, title: 'Roles · Admin', loadComponent: () => import('./pages/admin/roles/roles.page').then((m) => m.AdminRolesPage) },
+      // the Settings tab of the phone / app footer (setup, build & theming, account): every admin may open it, each link is checked on its own
+      { path: 'menu', data: { anyAdmin: true, title: 'Settings' }, title: 'Settings · Admin', loadComponent: () => import('./pages/admin/settings-hub/settings-hub.page').then((m) => m.AdminSettingsHubPage) },
       { path: 'settings', data: { adminModule: 'settings', title: 'Settings' }, title: 'Settings · Admin', loadComponent: () => import('./pages/admin/settings/settings.page').then((m) => m.AdminSettingsPage) },
       // Ecommerce (the Shop): products and brands are setup (settings module), orders follow Orders, commission follows Finance (invoices module)
       { path: 'shop-products', data: { title: 'Shop products' }, title: 'Shop products · Admin', loadComponent: () => import('./pages/admin/ecommerce/shop-products.page').then((m) => m.AdminShopProductsPage) },
@@ -117,6 +119,8 @@ export const routes: Routes = [
       { canActivate: [permissionGuard], path: 'notification-center', data: { permission: 'notifications.view', title: 'Notification Center' }, title: 'Notification Center · Partner', loadComponent: () => import('./pages/partner/notification-center/notification-center.page').then((m) => m.PartnerNotificationCenterPage) },
       { canActivate: [permissionGuard], path: 'roles', data: { permission: 'users.view', title: 'Roles and permissions' }, title: 'Roles · Partner', loadComponent: () => import('./pages/partner/roles/roles.page').then((m) => m.PartnerRolesPage) },
       { path: 'account', data: { title: 'My account' }, title: 'My account · Partner', loadComponent: () => import('./pages/partner/account/account.page').then((m) => m.AccountPage) },
+      // the Settings tab of the phone / app footer
+      { path: 'menu', data: { title: 'Settings' }, title: 'Settings · Partner', loadComponent: () => import('./pages/partner/settings-hub/settings-hub.page').then((m) => m.PartnerSettingsHubPage) },
       { path: 'settings', pathMatch: 'full', redirectTo: 'users' },
       { canActivate: [permissionGuard], path: 'articles', data: { permission: 'catalogue.view', title: 'Articles' }, title: 'Articles · Partner', loadComponent: () => import('./pages/partner/catalogue/articles.page').then((m) => m.PartnerArticlesPage) },
     ],

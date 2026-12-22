@@ -5,6 +5,11 @@
       <h1 [class.urdu]="lang.isUrdu()">{{ lang.t('Quality check', 'کوالٹی چیک') }}</h1>
       <p class="subtitle" [class.urdu]="lang.isUrdu()">{{ lang.t('Check measurements, finishing and the customer’s notes. Pass it, or send it back to the tailor with a note.', 'ناپ، فنشنگ اور گاہک کے نوٹس چیک کریں۔ پاس کریں یا نوٹ کے ساتھ درزی کو واپس بھیجیں۔') }}</p>
     </div>
+    @if (canScan()) {
+      <div class="actions">
+        <button type="button" class="btn btn-primary" (click)="scanOpen.set(true)"><span [class.urdu]="lang.isUrdu()">{{ lang.t('Scan QR', 'کیو آر اسکین کریں') }}</span></button>
+      </div>
+    }
   </header>
 
   <div class="toolbar">
@@ -265,4 +270,7 @@
       </div>
     </div>
   </div>
+}
+@if (canScan()) {
+  <app-scan-receive [open]="scanOpen()" (closed)="scanOpen.set(false)" (received)="reload()" />
 }

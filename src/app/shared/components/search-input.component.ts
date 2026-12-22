@@ -5,6 +5,10 @@ import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
 /**
  * Debounced search box. Emits `search` 350 ms after the user stops typing (or immediately on Enter / clear).
  * <app-search-input placeholder="Search orders…" [value]="search()" (search)="onSearch($event)" />
+ *
+ * An <input type="search"> fires the browser's own `search` event on Enter, and that event bubbles up to the host element, where it would
+ * reach the parent's `(search)` handler as an Event object (the box then showed "[object Event]"). It is stopped here so the parent
+ * only ever receives this component's string.
  */
 @Component({
   selector: 'app-search-input',
@@ -18,6 +22,7 @@ import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
         [value]="text()"
         (input)="onInput($any($event.target).value)"
         (keydown.enter)="emitNow()"
+        (search)="$event.stopPropagation()"
         [attr.aria-label]="placeholder()" />
       @if (text()) {
         <button type="button" class="clear" (click)="clear()" aria-label="Clear search">×</button>

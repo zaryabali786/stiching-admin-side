@@ -1,6 +1,6 @@
 <a class="skip-link" href="#main-content">Skip to content</a>
 
-<div class="shell" [class.nav-open]="navOpen()" [class.collapsed]="collapsed()" [attr.data-portal]="portal">
+<div class="shell" [class.nav-open]="navOpen()" [class.collapsed]="collapsed()" [class.has-footer]="showFooter()" [class.no-drawer]="!hasDrawer()" [attr.data-portal]="portal">
   <!-- ═════════ Sidebar (persistent) ═════════ -->
   <aside class="sidebar" aria-label="Main navigation">
     <div class="brand">
@@ -110,6 +110,13 @@
       }
 
       <div class="top-actions">
+        @if (showMessagesTop()) {
+          <a class="icon-btn msg-top" [routerLink]="messagesPath" routerLinkActive="on"
+            [attr.aria-label]="unreadMessages() ? 'Messages, ' + unreadMessages() + ' unread' : 'Messages'">
+            <ion-icon name="chatbubbles-outline" aria-hidden="true"></ion-icon>
+            @if (unreadMessages() > 0) { <span class="msg-dot" aria-hidden="true">{{ unreadMessages() > 9 ? '9+' : unreadMessages() }}</span> }
+          </a>
+        }
         <app-notification-bell />
 
         <div class="user-menu">
@@ -153,6 +160,28 @@
     </main>
   </div>
 
+  <!-- ═════════ Footer bar (admin portal on a phone / in the app) ═════════ -->
+  @if (canScan()) {
+    <button type="button" class="scan-fab" (click)="scanOpen.set(true)" aria-label="Scan QR: receive or complete an article">
+      <ion-icon name="qr-code-outline" aria-hidden="true"></ion-icon>
+      <span>Scan</span>
+    </button>
+  }
+  @if (showFooter()) {
+    <nav class="bottom-nav" aria-label="Main">
+      @for (t of tabs(); track t.path) {
+        <a class="tab" [routerLink]="t.path" [queryParams]="t.query || null" [class.active]="isTabActive(t)" [attr.aria-current]="isTabActive(t) ? 'page' : null"
+          [attr.aria-label]="t.badge ? tabLabel(t) + ', ' + t.badge + ' need attention' : tabLabel(t)">
+          <span class="tab-pill">
+            <ion-icon [name]="isTabActive(t) ? t.iconActive : t.icon" aria-hidden="true"></ion-icon>
+            @if (t.badge) { <span class="tab-badge" [class.red]="t.tone === 'red'" aria-hidden="true">{{ t.badge > 99 ? '99+' : t.badge }}</span> }
+          </span>
+          <span class="tab-label" [class.urdu]="portal === 'partner' && lang.isUrdu()">{{ tabLabel(t) }}</span>
+        </a>
+      }
+    </nav>
+  }
+
   @if (showMessagesFab()) {
     <a class="messages-fab" [routerLink]="messagesPath"
       [attr.aria-label]="unreadMessages() ? 'Messages, ' + unreadMessages() + ' unread' : 'Messages'">
@@ -164,3 +193,6 @@
 
   <app-ui-host />
 </div>
+@if (canScan()) {
+  <app-scan-receive [open]="scanOpen()" (closed)="scanOpen.set(false)" (received)="badges.refresh()" />
+}

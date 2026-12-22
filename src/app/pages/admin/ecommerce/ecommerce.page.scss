@@ -68,8 +68,8 @@ td.num, th.num { text-align: right; white-space: nowrap; }
 .tile.pending b { color: var(--c-amber); }
 .tile.bad b { color: var(--c-red); }
 
-.modal-backdrop { position: fixed; inset: 0; background: rgb(0 0 0 / .45); z-index: 60; }
-.modal { position: fixed; z-index: 61; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(460px, calc(100vw - 32px)); background: var(--c-surface); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow-lg, 0 20px 60px rgb(0 0 0 / .25)); display: grid; gap: 12px; }
+.modal-backdrop { position: fixed; inset: 0; background: rgb(0 0 0 / .45); z-index: 1000; }
+.modal { position: fixed; z-index: 1001; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(460px, calc(100vw - 32px)); background: var(--c-surface); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow-lg, 0 20px 60px rgb(0 0 0 / .25)); display: grid; gap: 12px; }
 .modal h3 { margin: 0; font-family: var(--font-sans); font-size: 18px; }
 .modal label { display: grid; gap: 4px; font-size: 12px; font-weight: 600; color: var(--c-muted); }
 .modal .foot { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }

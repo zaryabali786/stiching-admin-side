@@ -11,7 +11,7 @@
           <button type="button" [class.active]="months() === m" [attr.aria-pressed]="months() === m" (click)="setMonths(m)">{{ m }} months</button>
         }
       </div>
-      <button type="button" class="btn" [disabled]="!data() || loading()" (click)="exportCsv()">Export CSV</button>
+      <app-export-menu [disabled]="!data() || loading()" (csv)="exportCsv()" (pdf)="exportPdf()" />
     </div>
   </header>
 
