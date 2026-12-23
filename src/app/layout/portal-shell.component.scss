@@ -657,7 +657,7 @@
   &.on { background: var(--c-bg); }
   &.off { opacity: 0.6; }
   .pm-name { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 13.5px; font-weight: 600; small { font-size: 11.5px; font-weight: 400; color: var(--c-muted); } }
-  .pm-check { flex: none; font-size: 18px; color: var(--c-green); }
+  .pm-check { flex: none; font-size: 18px; color: var(--c-dark-2); }
 }
 @media (max-width: 700px) {
   .pm-btn { height: 38px; padding: 0 8px 0 4px; gap: 6px; max-width: 120px; }
@@ -678,7 +678,7 @@
     .msg-top {
       display: inline-flex;
       ion-icon { font-size: 20px; }
-      &.on { background: var(--c-green-soft); border-color: transparent; color: var(--c-green); }
+      &.on { background: color-mix(in srgb, var(--c-dark-2) 14%, transparent); border-color: transparent; color: var(--c-dark-2); }
     }
     .msg-dot {
       position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 5px;
@@ -723,8 +723,8 @@
       &:focus-visible { outline: none; .tab-pill { box-shadow: var(--focus-ring); } }
 
       &.active {
-        color: var(--c-green);
-        .tab-pill { background: var(--c-green-soft); ion-icon { transform: translateY(-1px) scale(1.05); } }
+        color: var(--c-dark-2);
+        .tab-pill { background: color-mix(in srgb, var(--c-dark-2) 14%, transparent); ion-icon { transform: translateY(-1px) scale(1.05); } }
         .tab-label { font-weight: 700; }
       }
     }

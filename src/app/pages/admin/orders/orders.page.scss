@@ -2,3 +2,7 @@
 
 .flags { display: inline-flex; gap: 4px; margin-left: 6px; vertical-align: 1px; }
 .flags .badge { padding: 1px 7px; font-size: 10.5px; }
+
+/* sort choice replaces the clickable column headings, which a phone card list does not have */
+.sort-phone { display: none; }
+@media (max-width: 700px) { .sort-phone { display: grid; } }

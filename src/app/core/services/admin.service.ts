@@ -955,7 +955,7 @@ export class AdminService {
   }
 
   // ── Orders ──
-  listOrders(params: { group?: OrderGroup; status?: string; partner_id?: string; search?: string; page?: number; limit?: number; sort?: string; dir?: 'asc' | 'desc' }): Observable<Paged<AdminOrderRow, { counts?: OrderCounts }>> {
+  listOrders(params: { group?: OrderGroup; status?: string; partner_id?: string; from?: string; to?: string; search?: string; page?: number; limit?: number; sort?: string; dir?: 'asc' | 'desc' }): Observable<Paged<AdminOrderRow, { counts?: OrderCounts }>> {
     return this.api.list<AdminOrderRow, { counts?: OrderCounts }>('/admin/orders', params as ListParams);
   }
 

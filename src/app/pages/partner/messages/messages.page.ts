@@ -59,6 +59,10 @@ export class MessagesPage implements OnInit {
   readonly lang = inject(LanguageService);
 
   readonly isAdminPortal = this.router.url.startsWith('/admin');
+  /** Where Back goes when this conversation was opened from an order's page (null = the normal Messages behaviour). */
+  readonly origin = signal<string | null>(null);
+  private originFor = '';
+  readonly originTree = computed(() => { const o = this.origin(); return o ? this.router.parseUrl(o) : null; });
   readonly base = this.isAdminPortal ? '/admin/messages' : '/partner/messages';
   readonly filters = FILTERS;
   readonly skeleton = SKELETON_ROWS.slice(0, 5);
@@ -159,10 +163,15 @@ export class MessagesPage implements OnInit {
   }
 
   ngOnInit(): void {
-    const nav = (this.router.getCurrentNavigation()?.extras.state ?? history.state) as { order?: Partial<ConversationHeader> } | null;
+    const nav = (this.router.getCurrentNavigation()?.extras.state ?? history.state) as { order?: Partial<ConversationHeader>; from?: string } | null;
+    // Opened from an order's page (admin only): remember it so Back returns there. history.state keeps it through a refresh.
+    const from = this.isAdminPortal && typeof nav?.from === 'string' && /^\/admin\/orders(\?|$)/.test(nav.from) ? nav.from : null;
 
     this.route.paramMap.pipe(map((p) => p.get('orderId')), takeUntilDestroyed(this.destroyRef)).subscribe((id) => {
       this.activeId.set(id);
+      // the origin belongs to the order it was opened for; any other thread (or the list) goes back the usual way
+      if (id && from && !this.originFor) { this.originFor = id; this.origin.set(from); }
+      else if (id !== this.originFor) { this.originFor = ''; this.origin.set(null); }
       this.scopes.set(null);
       this.scopesFor = '';
       const o = nav?.order;

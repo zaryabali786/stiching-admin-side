@@ -97,7 +97,7 @@
         }
 
         <div class="table-scroll monthly">
-          <table class="data-table">
+          <table class="data-table no-cards">
             <caption class="sr-only">Monthly revenue, payout and margin</caption>
             <thead><tr><th>Month</th><th class="num">Orders</th><th class="num">Revenue</th><th class="num">Partner payout</th><th class="num">Margin</th><th class="num">Margin %</th></tr></thead>
             <tbody>
@@ -133,7 +133,7 @@
             <span class="card-sub">from paid invoice lines</span>
           </div>
           <div class="table-scroll">
-            <table class="data-table">
+            <table class="data-table no-cards">
               <thead><tr><th>Type</th><th class="num">Customer</th><th class="num">Partner</th><th class="num">Margin</th></tr></thead>
               <tbody>
                 @for (r of d.byChargeType; track r.kind) {

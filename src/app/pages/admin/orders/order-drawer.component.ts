@@ -1,7 +1,7 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, DestroyRef, ElementRef, HostListener, computed, inject, input, output, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
+import { RouterLink, Router } from '@angular/router';
 import { IonSpinner } from '@ionic/angular';
 import { Subject, catchError, map, merge, of, switchMap, tap } from 'rxjs';
 import { AdminOrderDetail, AdminService, ORDER_STATUS_OPTIONS, OrderCard, OrderUnit, OrderUpdate, PartnerOption, SelectedArticle, UnitApproval, canMoveOrderStatus } from '../../../core/services/admin.service';
@@ -30,6 +30,7 @@ const STATUS_LABEL = Object.fromEntries(ORDER_STATUS_OPTIONS.map((o) => [o.value
   styleUrls: ['./order-drawer.component.scss'],
 })
 export class OrderDrawerComponent {
+  readonly router = inject(Router);
   private admin = inject(AdminService);
   private ui = inject(UiService);
   private badges = inject(BadgeService);

@@ -127,15 +127,16 @@ export class AdminReportsPage implements OnInit {
   exportCsv(): void {
     const rows = this.reportRows();
     if (!rows) return;
-    saveBlobAs(new Blob([rowsToCsv(rows)], { type: 'text/csv;charset=utf-8' }), this.reportName('csv'));
-    this.ui.success('CSV downloaded.');
+    saveBlobAs(new Blob([rowsToCsv(rows)], { type: 'text/csv;charset=utf-8' }), this.reportName('csv'))
+      .then(() => this.ui.success('CSV ready.'))
+      .catch((e: Error) => this.ui.error(e.message));
   }
 
   exportPdf(): void {
     const rows = this.reportRows();
     if (!rows) return;
     saveRowsAsPdf('Revenue report', rows.map((r, i) => (i === 0 ? r : r.map((v, c) => (c >= 3 && c <= 5 && typeof v === 'number' ? v.toLocaleString() : v)))), this.reportName('pdf'), `Last ${this.months()} months`)
-      .then(() => this.ui.success('PDF downloaded.'))
-      .catch(() => this.ui.error('Could not make the PDF.'));
+      .then(() => this.ui.success('PDF ready.'))
+      .catch((e: Error) => this.ui.error(e.message || 'Could not make the PDF.'));
   }
 }

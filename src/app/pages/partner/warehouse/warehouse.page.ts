@@ -1,3 +1,4 @@
+import { isNativeApp, printBlob, saveBlob } from '../../../core/utils/output';
 import { ChatSocketService } from '../../../core/services/chat-socket.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { PopoverDirective } from '../../../shared/directives/popover.directive';
@@ -629,15 +630,17 @@ export class PartnerWarehousePage implements OnInit {
           this.ui.error('The order list was empty.');
           return;
         }
-        const url = URL.createObjectURL(new Blob([blob], { type: 'text/html' }));
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `order-list-${new Date().toISOString().slice(0, 10)}.html`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 5000);
-        this.ui.success(`Order list downloaded (${ids.length} order${ids.length === 1 ? '' : 's'}). Open it to print or save as PDF.`);
+        const html = new Blob([blob], { type: 'text/html' });
+        const count = `${ids.length} order${ids.length === 1 ? '' : 's'}`;
+        if (isNativeApp()) {
+          // the app opens the print dialog (print, or Save as PDF); a browser downloads the page to open and print
+          printBlob(html, `order-list-${new Date().toISOString().slice(0, 10)}`).catch((err: Error) => this.ui.error(err.message));
+        } else {
+          saveBlob(html, `order-list-${new Date().toISOString().slice(0, 10)}.html`).then(
+            () => this.ui.success(`Order list downloaded (${count}). Open it to print or save as PDF.`),
+            (err: Error) => this.ui.error(err.message)
+          );
+        }
       },
       error: (e) => {
         this.listBusy.set(false);
@@ -774,19 +777,13 @@ export class PartnerWarehousePage implements OnInit {
             this.ui.error('The CN file was empty.');
             return;
           }
-          const url = URL.createObjectURL(blob);
-          const win = window.open(url, '_blank');
-          if (!win) {
-            // the browser blocked the new tab: save the file instead
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = blob.type.includes('pdf') ? `cn-${i + 1}.pdf` : `cn-${i + 1}.html`;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-          }
-          setTimeout(() => URL.revokeObjectURL(url), 60000);
-          next(i + 1);
+          printBlob(blob, `cn-${i + 1}`).then(
+            () => next(i + 1),
+            (err: Error) => {
+              this.printing.set(false);
+              this.ui.error(err.message);
+            }
+          );
         },
         error: (e) => {
           this.printing.set(false);
@@ -839,6 +836,10 @@ export class PartnerWarehousePage implements OnInit {
   downloadLoadsheet(ids: string[] = [...this.picked()], onProcessed?: () => void): void {
     if (!ids.length || this.sheetBusy()) return;
     this.sheetBusy.set(true);
+    const fail = (e: unknown): void => {
+      this.sheetBusy.set(false);
+      this.ui.error(e);
+    };
     this.partner.createDispatchLoadsheet(ids).subscribe({
       next: ({ data: sheet }) => {
         this.partner.downloadDispatchLoadsheet(sheet.id).subscribe({
@@ -848,44 +849,37 @@ export class PartnerWarehousePage implements OnInit {
               this.ui.error('The loadsheet file was empty. Nothing changed.');
               return;
             }
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `loadsheet-${sheet.number}.csv`;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            setTimeout(() => URL.revokeObjectURL(url), 2000);
-            this.partner.markLoadsheetDownloaded(sheet.id).subscribe({
-              next: (res) => {
-                this.picked.set(new Set());
-                // the loadsheet is saved: the parcels go straight to Dispatched (no separate "confirm handed over" step)
-                this.partner.confirmDispatchHandover(sheet.id).subscribe({
-                  next: (done) => {
-                    this.sheetBusy.set(false);
-                    this.ui.success(done.message || `${sheet.number} downloaded. Parcels dispatched.`);
-                    onProcessed?.();
-                    this.go({ tab: 'dispatched', page: null });
-                  },
-                  error: (e) => {
-                    // the file is saved but the dispatch failed: the handover bar stays so it can be confirmed again
-                    this.sheetBusy.set(false);
-                    this.pendingHandover.set({ id: sheet.id, number: sheet.number, count: sheet.count });
-                    onProcessed?.();
-                    this.ui.error(e);
-                    this.refresh();
-                  },
-                });
-              },
-              error: (e) => {
-                this.sheetBusy.set(false);
-                this.ui.error(e);
-              },
-            });
+            saveBlob(blob, `loadsheet-${sheet.number}.csv`).then(
+              () => this.afterSheetSaved(sheet, onProcessed),
+              (err: Error) => fail(err.message)
+            );
+          },
+          error: fail,
+        });
+      },
+      error: fail,
+    });
+  }
+
+  private afterSheetSaved(sheet: { id: string; number: string; count: number }, onProcessed?: () => void): void {
+    this.partner.markLoadsheetDownloaded(sheet.id).subscribe({
+      next: () => {
+        this.picked.set(new Set());
+        // the loadsheet is saved: the parcels go straight to Dispatched (no separate "confirm handed over" step)
+        this.partner.confirmDispatchHandover(sheet.id).subscribe({
+          next: (done) => {
+            this.sheetBusy.set(false);
+            this.ui.success(done.message || `${sheet.number} downloaded. Parcels dispatched.`);
+            onProcessed?.();
+            this.go({ tab: 'dispatched', page: null });
           },
           error: (e) => {
+            // the file is saved but the dispatch failed: the handover bar stays so it can be confirmed again
             this.sheetBusy.set(false);
+            this.pendingHandover.set({ id: sheet.id, number: sheet.number, count: sheet.count });
+            onProcessed?.();
             this.ui.error(e);
+            this.refresh();
           },
         });
       },

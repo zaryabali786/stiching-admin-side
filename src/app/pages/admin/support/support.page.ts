@@ -85,7 +85,7 @@ const dayLabel = (d: Date): string => {
               @for (c of conversations(); track c.customer_id) {
                 <li>
                   <button type="button" class="conv" [class.active]="c.customer_id === currentId()" [class.unread-row]="c.unread > 0" (click)="select(c.customer_id)">
-                    <span class="avatar" aria-hidden="true">{{ initial(c.customer_name, c.email) }}</span>
+                    <span class="avatar" aria-hidden="true" [style.background]="tint(c.customer_name || c.email)">{{ initial(c.customer_name, c.email) }}</span>
                     <span class="txt">
                       <span class="top"><strong>{{ c.customer_name || c.email }}</strong><time>{{ c.last_at | timeAgo }}</time></span>
                       <span class="prev">{{ c.last_role === 'admin' ? 'You: ' : '' }}{{ c.last_body }}</span>
@@ -104,7 +104,7 @@ const dayLabel = (d: Date): string => {
               <button type="button" class="back" (click)="select(null)" aria-label="Back to conversations">
                 <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m15 5-7 7 7 7"/></svg>
               </button>
-              <span class="avatar sm" aria-hidden="true">{{ initial(headName(), null) }}</span>
+              <span class="avatar sm" aria-hidden="true" [style.background]="tint(headName())">{{ initial(headName(), null) }}</span>
               <div class="who">
                 <strong>{{ headName() }}</strong>
                 <span class="muted small">{{ headSub() }}</span>
@@ -153,13 +153,15 @@ const dayLabel = (d: Date): string => {
     </div>
   `,
   styles: `
-    .layout { display: grid; grid-template-columns: 340px 1fr; gap: 16px; min-height: 60vh; }
-    .list-col, .thread-col { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+    .layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 16px; min-height: 60vh; min-width: 0; }
+    .list-col, .thread-col { display: flex; flex-direction: column; gap: 10px; min-height: 0; min-width: 0; }
+    :host { display: block; min-width: 0; max-width: 100%; }
     .thread-col { height: 70vh; }
     .search { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; border: 1px solid var(--c-line); border-radius: 12px; background: var(--c-surface); color: var(--c-muted); }
     .search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 16px; color: var(--c-ink); }
     .search:focus-within { border-color: var(--c-dark-2); }
-    .convs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; }
+    .convs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; min-width: 0; }
+    .convs li { min-width: 0; }
     .conv { width: 100%; min-height: 64px; display: flex; align-items: center; gap: 12px; padding: 10px 12px; text-align: left; border: 1px solid var(--c-line); border-radius: 14px; background: var(--c-surface); cursor: pointer; font: inherit; color: inherit; }
     .conv.active, .conv:hover { border-color: var(--c-dark-2); }
     .conv.unread-row .prev { color: var(--c-ink); font-weight: 600; }
@@ -167,9 +169,9 @@ const dayLabel = (d: Date): string => {
     .avatar { flex: none; width: 42px; height: 42px; border-radius: 50%; background: var(--c-dark-2); color: var(--portal-on-primary, #fff); display: flex; align-items: center; justify-content: center; font-weight: 700; }
     .avatar.sm { width: 36px; height: 36px; font-size: 14px; }
     .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-    .top { display: flex; justify-content: space-between; gap: 8px; time { font-size: 11px; color: var(--c-muted); flex: none; } strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
+    .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; min-width: 0; time { font-size: 11px; color: var(--c-muted); flex: none; } strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
     .prev { font-size: 13px; color: var(--c-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .unread { flex: none; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--c-danger, #c63d2a); color: #fff; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+    .unread { flex: none; align-self: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--c-danger, #c63d2a); color: #fff; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
     .sk { display: block; background: linear-gradient(90deg, var(--c-hover, #eee) 25%, rgba(255,255,255,.7) 50%, var(--c-hover, #eee) 75%); background-size: 200% 100%; animation: sk 1.2s linear infinite; border-radius: 8px; }
     .avatar.sk { background-color: var(--c-hover, #eee); }
     .sk.line { height: 11px; } .w60 { width: 60%; } .w90 { width: 90%; }
@@ -198,7 +200,7 @@ const dayLabel = (d: Date): string => {
 
     /* Phone / tablet: one screen at a time. The conversation list, then the open chat fills the whole screen like a messaging app. */
     @media (max-width: 800px) {
-      .layout { grid-template-columns: 1fr; }
+      .layout { grid-template-columns: minmax(0, 1fr); gap: 0; }
       .layout.open .list-col { display: none; }
       .layout:not(.open) .thread-col { display: none; }
       .page.has-thread .head { display: none; }
@@ -208,7 +210,18 @@ const dayLabel = (d: Date): string => {
       .composer { padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)); background: var(--c-surface); }
       .back { display: flex; }
       .bubble { max-width: 84%; }
-      .list-col { padding: 12px; }
+      .list-col { padding: 0; gap: 0; border: 0; background: transparent; box-shadow: none; }
+      .search { margin: 2px 0 10px; height: 46px; border-radius: 14px; background: var(--c-surface); }
+      .convs { gap: 0; background: var(--c-surface); border: 1px solid var(--c-line); border-radius: 16px; overflow: hidden; }
+      .conv { border: 0; border-radius: 0; border-bottom: 1px solid var(--c-line); min-height: 72px; padding: 12px 14px; }
+      .convs li:last-child .conv { border-bottom: 0; }
+      .conv.active, .conv:hover { border-color: var(--c-line); background: var(--c-hover, #f6f6f6); }
+      .conv.unread-row { background: color-mix(in srgb, var(--c-dark-2) 6%, var(--c-surface)); }
+      .conv.unread-row .top strong { font-weight: 800; }
+      .conv.unread-row .top time { color: var(--c-dark-2); font-weight: 700; }
+      .avatar { width: 46px; height: 46px; font-size: 17px; }
+      .top strong { font-size: 15px; }
+      .prev { font-size: 13.5px; }
     }
     @media (prefers-reduced-motion: reduce) { .sk { animation: none; } }
   `,
@@ -251,6 +264,12 @@ export class AdminSupportPage implements OnInit {
 
   initial(name: string | null | undefined, email: string | null | undefined): string {
     return (name || email || '?').trim().charAt(0).toUpperCase() || '?';
+  }
+  /** A steady colour per person so the list is easy to scan. */
+  tint(seed: string | null | undefined): string {
+    let h = 0;
+    for (const ch of seed || '?') h = (h * 31 + ch.charCodeAt(0)) % 360;
+    return `hsl(${h} 45% 38%)`;
   }
   headName(): string {
     const c = this.current();

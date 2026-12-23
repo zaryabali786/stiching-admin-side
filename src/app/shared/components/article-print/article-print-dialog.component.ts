@@ -1,3 +1,4 @@
+import { isNativeApp, printHtml } from '../../../core/utils/output';
 import { ChangeDetectionStrategy, Component, ElementRef, HostListener, afterNextRender, computed, inject, input, output, signal, viewChild } from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { Card } from '../../../core/services/production.service';
@@ -100,6 +101,11 @@ export class ArticlePrintDialogComponent {
 
   /** Print the frame (the sheet only). */
   print(): void {
+    if (isNativeApp()) {
+      // the app's WebView cannot print a frame: the same sheet goes to the Android print dialog
+      printHtml(this.source(), 'job-sheet').catch((e: Error) => this.ui.error(e.message));
+      return;
+    }
     const win = this.frame().nativeElement.contentWindow;
     if (!win) {
       this.openTab();
@@ -115,6 +121,10 @@ export class ArticlePrintDialogComponent {
 
   /** The same sheet in its own tab, where any browser (a phone included) can print or save it as PDF. */
   openTab(): void {
+    if (isNativeApp()) {
+      this.print();
+      return;
+    }
     const url = URL.createObjectURL(new Blob([this.source()], { type: 'text/html' }));
     const win = window.open(url, '_blank');
     if (!win) this.ui.error('Your browser blocked the new tab. Allow pop-ups for this site and try again.');

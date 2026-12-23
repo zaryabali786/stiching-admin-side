@@ -26,6 +26,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(MediaAccessPlugin.class);
+        registerPlugin(NativeOutputPlugin.class);
         super.onCreate(savedInstanceState);
 
         setupEdgeToEdgeAndInsets();

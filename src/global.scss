@@ -782,3 +782,72 @@ table.data-table {
 @media (hover: none) and (pointer: coarse) {
   input, select, textarea, .input, .select, .textarea { font-size: 16px !important; }
 }
+
+/* ==========================================================================
+   Admin lists on a phone: every row becomes a card (labels come from responsive-tables.ts),
+   the stage chips scroll sideways in one line instead of stacking, and the filters sit in a tidy grid.
+   Computers keep the normal table.
+   ========================================================================== */
+@media (max-width: 700px) {
+  .shell[data-portal='admin'] {
+    .table-card:has(table.cards) { background: transparent; border: 0; box-shadow: none; overflow: visible; }
+    .table-card:has(table.cards) .table-scroll { overflow: visible; max-height: none; }
+
+    table.data-table.cards {
+      display: block; width: 100%; font-size: 14px;
+      thead { display: none; }
+      tbody { display: flex; flex-direction: column; gap: 10px; }
+      tfoot { display: none; }
+      tr {
+        display: flex; flex-direction: column; gap: 7px; padding: 13px 14px;
+        background: var(--c-surface); border: 1px solid var(--c-line); border-radius: 14px; box-shadow: var(--shadow-sm);
+      }
+      tr.clickable { cursor: pointer; }
+      tr.clickable:active { background: var(--c-bg-soft); }
+      tr.selected { border-color: var(--c-dark-2); box-shadow: inset 3px 0 0 var(--c-dark-2); }
+      td {
+        display: flex; align-items: baseline; justify-content: space-between; gap: 16px; min-width: 0;
+        padding: 0; border: 0; text-align: right; white-space: normal;
+        &::before {
+          content: attr(data-label); flex: none; max-width: 44%; text-align: left;
+          font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--c-muted);
+        }
+        &:not([data-label])::before { display: none; }
+        &:empty { display: none; }
+        > * { min-width: 0; }
+        .cell-main, .cell-sub { display: block; }
+      }
+      /* the first value is the card's title: no label, left aligned, bigger */
+      td:first-child[data-label] {
+        justify-content: flex-start; text-align: left; font-size: 15.5px; font-weight: 700; padding-bottom: 6px; margin-bottom: 1px;
+        border-bottom: 1px solid var(--c-line-soft); flex-wrap: wrap; gap: 4px 8px;
+        &::before { display: none; }
+      }
+      td.span-all { display: block; text-align: center; }
+      td.span-all::before { display: none; }
+      td.actions-cell, td.c-actions { justify-content: flex-end; flex-wrap: wrap; gap: 8px; text-align: right; margin-top: 2px; }
+      td.num { font-variant-numeric: tabular-nums; }
+      /* loading rows: three short bars per card */
+      tr:has(.skeleton) td:nth-child(n + 4) { display: none; }
+      tr:has(.skeleton) td::before { display: none; }
+      tr:has(.skeleton) td .skeleton { width: 100%; }
+    }
+
+    /* filter chips: one line that scrolls sideways */
+    .toolbar { flex-direction: column; align-items: stretch; gap: 10px; }
+    .toolbar .chips {
+      flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(var(--page-pad, 16px) * -1); padding-inline: var(--page-pad, 16px);
+      padding-bottom: 4px; scroll-snap-type: x proximity; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+      &::-webkit-scrollbar { display: none; }
+      .chip { flex: none; scroll-snap-align: start; min-height: 40px; white-space: nowrap; }
+    }
+    table.data-table.cards td .cell-sub { white-space: nowrap; }
+    .toolbar-end {
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-items: stretch; width: 100%; flex: none;
+      app-search-input { grid-column: 1 / -1; order: -1; max-width: none; }
+      .page-size { margin: 0; display: grid; gap: 4px; font-size: 11px; letter-spacing: .05em; text-transform: uppercase; .select { width: 100%; min-height: 44px; } }
+      .page-size.rows { display: none; }
+      app-date-range-filter { display: block; align-self: end; .trigger { width: 100%; justify-content: flex-start; } }
+    }
+  }
+}
