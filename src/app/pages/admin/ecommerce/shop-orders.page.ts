@@ -41,7 +41,7 @@ interface OrderQuery {
       <div class="toolbar">
         <app-search-input placeholder="Search SH number, Shopify #, customer, brand…" [value]="query().search" (search)="set({ search: $event })" />
         @if (list.meta(); as m) { <span class="result-count">{{ m.total }} {{ m.total === 1 ? 'order' : 'orders' }}</span> }
-        <label class="page-size">
+        <label class="page-size rows">
           Rows
           <select class="select" (change)="set({ limit: $any($event.target).value })">
             @for (s of pageSizes; track s) { <option [value]="s" [selected]="s === query().limit">{{ s }}</option> }

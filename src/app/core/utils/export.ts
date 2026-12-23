@@ -1,16 +1,11 @@
+import { saveBlob } from './output';
+
 /** Helpers for the "Export" menu: save a table as CSV or as a PDF (the PDF library is only loaded when used). */
 
 export type Cell = string | number | null | undefined;
 
-export function saveBlobAs(blob: Blob, name: string): void {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = name;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 2000);
+export function saveBlobAs(blob: Blob, name: string): Promise<void> {
+  return saveBlob(blob, name);
 }
 
 export function rowsToCsv(rows: Cell[][]): string {
@@ -64,5 +59,5 @@ export async function saveRowsAsPdf(title: string, rows: Cell[][], filename: str
     headStyles: { fillColor: [31, 41, 55] },
     margin: { left: 40, right: 40 },
   });
-  doc.save(filename);
+  await saveBlob(doc.output('blob'), filename);
 }

@@ -89,9 +89,15 @@
     @if (activeId(); as id) {
       @if (header(); as h) {
         <header class="thread-head">
+          @if (originTree(); as back) {
+            <a class="back from-order" [routerLink]="back" aria-label="Back to the order">
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="m15.4 5.4-1.4-1.4-8 8 8 8 1.4-1.4L8.8 12l6.6-6.6Z"/></svg>
+            </a>
+          } @else {
           <a class="back" [routerLink]="base" [queryParams]="{ unit: null }" queryParamsHandling="merge" aria-label="Back to conversations">
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="m15.4 5.4-1.4-1.4-8 8 8 8 1.4-1.4L8.8 12l6.6-6.6Z"/></svg>
           </a>
+          }
           <div class="thread-who">
             <strong>{{ h.customer_name || 'Order conversation' }}@if (h.customer_code) { <span class="code">{{ h.customer_code }}</span> }</strong>
             <span class="thread-sub">

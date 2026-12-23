@@ -10,7 +10,7 @@
   <div class="toolbar">
     <app-search-input placeholder="Search name, email, phone, code, city…" [value]="query().search" (search)="onSearch($event)" />
     @if (list.meta(); as m) { <span class="result-count">{{ m.total }} {{ m.total === 1 ? 'customer' : 'customers' }}</span> }
-    <label class="page-size">
+    <label class="page-size rows">
       Rows
       <select class="select" (change)="setLimit($any($event.target).value)">
         @for (s of pageSizes; track s) { <option [value]="s" [selected]="s === query().limit">{{ s }}</option> }

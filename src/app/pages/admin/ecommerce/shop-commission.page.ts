@@ -356,7 +356,7 @@ export class AdminShopCommissionPage implements OnInit {
     this.shop.exportCsv({ store: q.store, status: q.status, from: q.from, to: q.to }).subscribe({
       next: (blob) => {
         blob.text().then((text) => saveRowsAsPdf('Commission & reconciliation', parseCsv(text), `shop-commission-${new Date().toISOString().slice(0, 10)}.pdf`))
-          .catch(() => this.ui.error('Could not make the PDF.'))
+          .catch((e: Error) => this.ui.error(e.message || 'Could not make the PDF.'))
           .finally(() => this.exporting.set(false));
       },
       error: (err) => {
@@ -372,7 +372,7 @@ export class AdminShopCommissionPage implements OnInit {
     this.shop.exportCsv({ store: q.store, status: q.status, from: q.from, to: q.to }).subscribe({
       next: (blob) => {
         this.exporting.set(false);
-        saveBlob(blob, `shop-commission-${new Date().toISOString().slice(0, 10)}.csv`);
+        saveBlob(blob, `shop-commission-${new Date().toISOString().slice(0, 10)}.csv`).catch((e: Error) => this.ui.error(e.message));
       },
       error: (err) => {
         this.exporting.set(false);

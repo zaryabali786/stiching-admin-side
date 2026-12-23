@@ -1,3 +1,4 @@
+import { printPage } from '../../../core/utils/output';
 import { AuthService } from '../../../core/services/auth.service';
 import { ExtraCostsPanelComponent } from '../../../shared/components/extra-costs-panel.component';
 import { ChatPanelComponent } from '../../../shared/components/chat-panel/chat-panel.component';
@@ -495,7 +496,7 @@ export class PartnerJobDetailPage implements OnInit {
   }
 
   print(): void {
-    window.print();
+    printPage(document.querySelector('.job-sheet'), 'job-card').catch((e: Error) => this.ui.error(e.message));
   }
 
   // ───────── Team, due date, rush ─────────

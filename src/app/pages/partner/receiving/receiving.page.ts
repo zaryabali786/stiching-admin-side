@@ -1,3 +1,4 @@
+import { saveBlob } from '../../../core/utils/output';
 import { NgClass } from '@angular/common';
 import { CanDirective } from '../../../shared/can.directive';
 import { VoiceNote, voicePayload } from '../../../core/models/chat.models';
@@ -744,25 +745,9 @@ export class PartnerReceivingPage implements OnInit {
               this.ui.error('The loadsheet file was empty. Nothing was handed over.');
               return;
             }
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `loadsheet-${sheet.number}.csv`;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            setTimeout(() => URL.revokeObjectURL(url), 2000);
-            this.partner.confirmLoadsheetHandover(sheet.id).subscribe({
-              next: (res) => {
-                this.sheetBusy.set(false);
-                this.picked.set(new Set());
-                this.ui.success(res.message || `${sheet.number} downloaded. The parcels are handed over.`);
-                this.refresh();
-              },
-              error: (e) => {
-                this.sheetBusy.set(false);
-                this.ui.error(e);
-              },
+            saveBlob(blob, `loadsheet-${sheet.number}.csv`).then(() => this.afterLoadsheetSaved(sheet), (err: Error) => {
+              this.sheetBusy.set(false);
+              this.ui.error(err.message);
             });
           },
           error: (e) => {
@@ -770,6 +755,21 @@ export class PartnerReceivingPage implements OnInit {
             this.ui.error(e);
           },
         });
+      },
+      error: (e) => {
+        this.sheetBusy.set(false);
+        this.ui.error(e);
+      },
+    });
+  }
+
+  private afterLoadsheetSaved(sheet: { id: string; number: string }): void {
+    this.partner.confirmLoadsheetHandover(sheet.id).subscribe({
+      next: (res) => {
+        this.sheetBusy.set(false);
+        this.picked.set(new Set());
+        this.ui.success(res.message || `${sheet.number} downloaded. The parcels are handed over.`);
+        this.refresh();
       },
       error: (e) => {
         this.sheetBusy.set(false);

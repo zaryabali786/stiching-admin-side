@@ -1,3 +1,4 @@
+import { saveBlob as saveFile } from '../../../core/utils/output';
 import { BrandOrderState, CommissionStatus, FulfillmentStatus, ShopOrderStatus, ShopPaymentStatus } from '../../../core/services/shop-admin.service';
 
 type Tone = '' | 'green' | 'amber' | 'red' | 'gold' | 'blue';
@@ -87,11 +88,6 @@ export function commissionTerms(model: string, rate: number, fixed: number, curr
 }
 
 /** Save a downloaded file (an authenticated blob) under a name. */
-export function saveBlob(blob: Blob, name: string): void {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+export function saveBlob(blob: Blob, name: string): Promise<void> {
+  return saveFile(blob, name);
 }

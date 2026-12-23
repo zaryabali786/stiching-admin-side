@@ -1,3 +1,4 @@
+import { printPage } from '../../../core/utils/output';
 import { Component, DestroyRef, HostListener, computed, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
@@ -426,7 +427,7 @@ export class InvoiceBuilderComponent {
   }
 
   print(): void {
-    window.print();
+    printPage(document.querySelector('.print-sheet'), this.invoice()?.number ? `invoice-${this.invoice()!.number}` : 'invoice').catch((e: Error) => this.ui.error(e.message));
   }
 
   kindLabel(kind: string): string {

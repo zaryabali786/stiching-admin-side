@@ -1,3 +1,4 @@
+import { DateRangeFilterComponent } from '../../../shared/components/date-range-filter.component';
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -24,12 +25,27 @@ interface OrderQuery {
   limit: number;
   sort: SortKey;
   dir: 'asc' | 'desc';
+  /** Created between these days (YYYY-MM-DD), or empty. */
+  from: string;
+  to: string;
 }
+
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Phone: the sort choices that replace the clickable column headings. */
+const SORT_CHOICES: { value: string; label: string; sort: SortKey; dir: 'asc' | 'desc' }[] = [
+  { value: 'created_at:desc', label: 'Newest first', sort: 'created_at', dir: 'desc' },
+  { value: 'created_at:asc', label: 'Oldest first', sort: 'created_at', dir: 'asc' },
+  { value: 'due_date:asc', label: 'Due soonest', sort: 'due_date', dir: 'asc' },
+  { value: 'reference:desc', label: 'Order no. high to low', sort: 'reference', dir: 'desc' },
+  { value: 'customer_name:asc', label: 'Customer A–Z', sort: 'customer_name', dir: 'asc' },
+  { value: 'status:asc', label: 'Status', sort: 'status', dir: 'asc' },
+];
 
 @Component({
   selector: 'app-admin-orders',
   standalone: true,
-  imports: [DayPipe, SearchInputComponent, PaginationComponent, EmptyStateComponent, StatusBadgeComponent, OrderDrawerComponent],
+  imports: [DayPipe, DateRangeFilterComponent, SearchInputComponent, PaginationComponent, EmptyStateComponent, StatusBadgeComponent, OrderDrawerComponent],
   templateUrl: './orders.page.html',
   styleUrls: ['./orders.page.scss'],
 })
@@ -53,10 +69,11 @@ export class AdminOrdersPage implements OnInit {
     { key: 'shipped', label: 'Shipped' },
   ];
   readonly pageSizes = PAGE_SIZES;
+  readonly sortChoices = SORT_CHOICES;
   readonly skeleton = SKELETON_ROWS;
 
   readonly list = new PagedList<AdminOrderRow, { counts?: OrderCounts }>();
-  readonly query = signal<OrderQuery>({ group: 'all', partner: '', search: '', page: 1, limit: 15, sort: 'created_at', dir: 'desc' });
+  readonly query = signal<OrderQuery>({ group: 'all', partner: '', search: '', page: 1, limit: 15, sort: 'created_at', dir: 'desc', from: '', to: '' });
   readonly openRef = signal<string | null>(null);
   readonly partners = signal<PartnerOption[]>([]);
 
@@ -70,6 +87,8 @@ export class AdminOrdersPage implements OnInit {
         limit: intParam(p, 'limit', 15, PAGE_SIZES),
         sort: oneOf(p.get('sort'), SORTS, 'created_at'),
         dir: p.get('dir') === 'asc' ? 'asc' : 'desc',
+        from: DAY.test(p.get('from') || '') && DAY.test(p.get('to') || '') ? p.get('from')! : '',
+        to: DAY.test(p.get('from') || '') && DAY.test(p.get('to') || '') ? p.get('to')! : '',
       })),
       distinctUntilChanged((a, b) => JSON.stringify(a) === JSON.stringify(b))
     );
@@ -77,8 +96,8 @@ export class AdminOrdersPage implements OnInit {
       q$,
       (q) => {
         this.query.set(q);
-        const { partner, ...rest } = q;
-        return this.admin.listOrders({ ...rest, partner_id: partner });
+        const { partner, from, to, ...rest } = q;
+        return this.admin.listOrders({ ...rest, partner_id: partner, from: from || undefined, to: to || undefined });
       },
       this.destroyRef
     );
@@ -109,7 +128,7 @@ export class AdminOrdersPage implements OnInit {
   }
 
   clearFilters(): void {
-    setQuery(this.router, this.route, { group: null, partner_id: null, search: null, page: null });
+    setQuery(this.router, this.route, { group: null, partner_id: null, search: null, from: null, to: null, page: null });
   }
 
   setPartner(id: string): void {
@@ -126,6 +145,22 @@ export class AdminOrdersPage implements OnInit {
 
   goTo(page: number): void {
     setQuery(this.router, this.route, { page: page > 1 ? page : null });
+  }
+
+  setRange(r: { from: string; to: string } | null): void {
+    setQuery(this.router, this.route, { from: r?.from ?? null, to: r?.to ?? null, page: null });
+  }
+
+  sortValue(): string {
+    const q = this.query();
+    return `${q.sort}:${q.dir}`;
+  }
+
+  setSortChoice(value: string): void {
+    const c = SORT_CHOICES.find((x) => x.value === value);
+    if (!c) return;
+    const isDefault = c.sort === 'created_at' && c.dir === 'desc';
+    setQuery(this.router, this.route, { sort: isDefault ? null : c.sort, dir: isDefault ? null : c.dir, page: null });
   }
 
   setLimit(value: string): void {

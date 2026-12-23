@@ -124,7 +124,7 @@
               }
               @if (u.product_link && o.import_source !== 'email') { <a [href]="u.product_link" target="_blank" rel="noopener">Product link ↗</a> }
             </div>
-            <a class="chat-link" [routerLink]="['/admin/messages', o.id]" [queryParams]="{ unit: u.id }" [attr.aria-label]="'Open the chat about ' + u.unit_title">Open chat</a>
+            <a class="chat-link" [routerLink]="['/admin/messages', o.id]" [queryParams]="{ unit: u.id }" [state]="{ from: router.url }" [attr.aria-label]="'Open the chat about ' + u.unit_title">Open chat</a>
             @if (approvalOf(u); as ap) {
               @if (ap.status !== 'none' || ap.photos?.length) {
                 <div class="approval" [attr.data-approval]="ap.status">
@@ -412,7 +412,7 @@
     <div class="drawer-foot">
       <button type="button" class="btn btn-ghost" (click)="close()">Close</button>
       <span class="foot-spacer"></span>
-      <a class="btn" [routerLink]="['/admin/messages', o.id]">Open conversation</a>
+      <a class="btn" [routerLink]="['/admin/messages', o.id]" [state]="{ from: router.url }">Open conversation</a>
       <button type="button" class="btn" (click)="focusAdmin()">Update order</button>
       @if (canInvoice()) {
         <a class="btn btn-gold" routerLink="/admin/invoices" [queryParams]="{ order: o.id }">{{ o.invoice ? 'Continue invoice' : 'Build invoice' }}</a>

@@ -29,7 +29,14 @@
         </label>
       }
       <app-search-input placeholder="Search reference, customer, brand, tracking…" [value]="query().search" (search)="onSearch($event)" />
-      <label class="page-size">
+      <app-date-range-filter label="Created" [from]="query().from" [to]="query().to" (changed)="setRange($event)" />
+      <label class="page-size sort-phone">
+        Sort
+        <select class="select" aria-label="Sort orders" (change)="setSortChoice($any($event.target).value)">
+          @for (c of sortChoices; track c.value) { <option [value]="c.value" [selected]="c.value === sortValue()">{{ c.label }}</option> }
+        </select>
+      </label>
+      <label class="page-size rows">
         Rows
         <select class="select" (change)="setLimit($any($event.target).value)">
           @for (s of pageSizes; track s) { <option [value]="s" [selected]="s === query().limit">{{ s }}</option> }
@@ -98,9 +105,9 @@
               } @empty {
                 <tr><td colspan="9">
                   <app-empty-state
-                    [title]="query().search ? 'No matching orders' : 'No orders here'"
-                    [message]="query().search ? 'Try a different reference, customer code or brand.' : 'Orders in this stage will show up here.'">
-                    @if (query().search || query().group !== 'all' || query().partner) {
+                    [title]="query().search || query().from ? 'No matching orders' : 'No orders here'"
+                    [message]="query().search ? 'Try a different reference, customer code or brand.' : query().from ? 'No orders were created on these dates. Try a wider range.' : 'Orders in this stage will show up here.'">
+                    @if (query().search || query().group !== 'all' || query().partner || query().from) {
                       <button type="button" class="btn btn-sm" (click)="clearFilters()">Show all orders</button>
                     }
                   </app-empty-state>
