@@ -26,6 +26,7 @@ import { chartTitle, groupMeasurements } from '../../../core/utils/measurements'
 import { ApprovalChipComponent } from '../../../shared/components/approval-chip.component';
 import { DayPipe, humanize } from '../../../shared/pipes';
 import { EmptyStateComponent } from '../../../shared/components/empty-state.component';
+import { AgeSortComponent, ageParam } from '../../../shared/components/age-sort.component';
 import { PaginationComponent } from '../../../shared/components/pagination.component';
 import { SearchInputComponent } from '../../../shared/components/search-input.component';
 import { StatusBadgeComponent } from '../../../shared/components/status-badge.component';
@@ -46,7 +47,7 @@ export interface QcOrderGroup {
 @Component({
   selector: 'app-partner-quality-check',
   standalone: true,
-  imports: [CanDirective, FormsModule, RouterLink, IonSpinner, DayPipe, EmptyStateComponent, PaginationComponent, SearchInputComponent, StatusBadgeComponent, VoiceNotePlayComponent, ApprovalChipComponent, ScanReceiveComponent],
+  imports: [AgeSortComponent, CanDirective, FormsModule, RouterLink, IonSpinner, DayPipe, EmptyStateComponent, PaginationComponent, SearchInputComponent, StatusBadgeComponent, VoiceNotePlayComponent, ApprovalChipComponent, ScanReceiveComponent],
   templateUrl: './quality-check.page.html',
   styleUrls: ['./quality-check.page.scss'],
 })
@@ -110,6 +111,7 @@ export class PartnerQualityCheckPage implements OnInit {
             tab: TABS.some((x) => x.value === t) ? t : ('pending' as QcStatus),
             search: (q.get('search') || '').trim(),
             page: Math.max(1, parseInt(q.get('page') || '1', 10) || 1),
+            age: ageParam(q),
           };
         }),
         tap((s) => {
@@ -120,7 +122,7 @@ export class PartnerQualityCheckPage implements OnInit {
           this.silent = false;
         }),
         switchMap((s) =>
-          this.partner.qcQueue({ status: s.tab, search: s.search, page: s.page, limit: 12 }).pipe(
+          this.partner.qcQueue({ status: s.tab, search: s.search, age: s.age, page: s.page, limit: 12 }).pipe(
             map((r) => ({ r, err: null as string | null })),
             catchError((e) => of({ r: null, err: apiErrorMessage(e) }))
           )

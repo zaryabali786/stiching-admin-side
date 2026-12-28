@@ -847,6 +847,7 @@ table.data-table {
       app-search-input { grid-column: 1 / -1; order: -1; max-width: none; }
       .page-size { margin: 0; display: grid; gap: 4px; font-size: 11px; letter-spacing: .05em; text-transform: uppercase; .select { width: 100%; min-height: 44px; } }
       .page-size.rows { display: none; }
+      app-age-sort { grid-column: 1 / -1; }
       app-date-range-filter { display: block; align-self: end; .trigger { width: 100%; justify-content: flex-start; } }
     }
   }

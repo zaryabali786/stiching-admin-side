@@ -25,6 +25,7 @@
     </div>
     <div class="toolbar-end">
       <app-search-input placeholder="Search order, customer, invoice no.…" [value]="query().search" (search)="onSearch($event)" />
+      <app-age-sort [initial]="query().tab === 'to_invoice' ? 'oldest' : 'newest'" />
     </div>
   </div>
 

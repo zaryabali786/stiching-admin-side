@@ -1,9 +1,9 @@
 import { DatePipe } from '@angular/common';
-import { Component, DestroyRef, OnInit, inject, input, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, effect, inject, input, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { IonSpinner } from '@ionic/angular';
-import { Subject, debounceTime } from 'rxjs';
+import { Subject, Subscription, debounceTime } from 'rxjs';
 import { apiErrorMessage } from '../../../core/services/api.service';
 import { ChatSocketService } from '../../../core/services/chat-socket.service';
 import { ProductionOrderRow, ProductionService } from '../../../core/services/production.service';
@@ -103,23 +103,35 @@ export class ProductionOrdersComponent implements OnInit {
   private router = inject(Router);
 
   readonly search = input('');
+  readonly age = input<'newest' | 'oldest' | null>(null);
   readonly orders = signal<ProductionOrderRow[]>([]);
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
   private opened = signal<Set<string>>(new Set());
   private refresh$ = new Subject<void>();
 
+  constructor() {
+    // first load, and again when the search or the Newest / Oldest choice changes
+    effect(() => {
+      this.search();
+      this.age();
+      untracked(() => this.load());
+    });
+  }
+
   ngOnInit(): void {
-    this.load();
     // an article moved anywhere: refresh quietly (many scans in a row become one refresh)
     this.socket.on('unit:update').pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.refresh$.next());
     this.refresh$.pipe(debounceTime(400), takeUntilDestroyed(this.destroyRef)).subscribe(() => this.load(true));
     this.socket.reconnected$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.load(true));
   }
 
+  private sub?: Subscription;
+
   load(silent = false): void {
+    this.sub?.unsubscribe(); // an older answer must not replace a newer choice
     if (!silent) this.loading.set(true);
-    this.production.orders({ search: this.search() || undefined, limit: 20 }).subscribe({
+    this.sub = this.production.orders({ search: this.search() || undefined, age: this.age() ?? undefined, limit: 20 }).subscribe({
       next: (r) => {
         this.orders.set(r.items);
         this.loading.set(false);

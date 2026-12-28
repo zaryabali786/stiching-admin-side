@@ -34,6 +34,7 @@
     @for (k of [searchKey()]; track k) {
       <app-search-input placeholder="Search order, customer code or article…" [value]="filters().search" (search)="onSearch($event)" />
     }
+    <app-age-sort initial="" />
 
     <div class="filter-row" role="group" aria-label="Filter the board">
       <div class="chip-group teams" role="group" aria-labelledby="fg-team">
@@ -73,7 +74,7 @@
   </div>
 
   @if (view() === 'orders') {
-    <app-production-orders [search]="filters().search" />
+    <app-production-orders [search]="filters().search" [age]="filters().age" />
   } @else if (error()) {
     <div class="card">
       <app-empty-state kind="error" title="Could not load the production board" [message]="error()" (retry)="reload()" />

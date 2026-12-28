@@ -7,6 +7,7 @@ import { AdminOrderRow, AdminService, OrderCounts, OrderGroup, PartnerOption } f
 import { BadgeService } from '../../../core/services/badge.service';
 import { DayPipe } from '../../../shared/pipes';
 import { SearchInputComponent } from '../../../shared/components/search-input.component';
+import { AgeSortComponent } from '../../../shared/components/age-sort.component';
 import { PaginationComponent } from '../../../shared/components/pagination.component';
 import { EmptyStateComponent } from '../../../shared/components/empty-state.component';
 import { StatusBadgeComponent } from '../../../shared/components/status-badge.component';
@@ -45,7 +46,7 @@ const SORT_CHOICES: { value: string; label: string; sort: SortKey; dir: 'asc' | 
 @Component({
   selector: 'app-admin-orders',
   standalone: true,
-  imports: [DayPipe, DateRangeFilterComponent, SearchInputComponent, PaginationComponent, EmptyStateComponent, StatusBadgeComponent, OrderDrawerComponent],
+  imports: [AgeSortComponent, DayPipe, DateRangeFilterComponent, SearchInputComponent, PaginationComponent, EmptyStateComponent, StatusBadgeComponent, OrderDrawerComponent],
   templateUrl: './orders.page.html',
   styleUrls: ['./orders.page.scss'],
 })

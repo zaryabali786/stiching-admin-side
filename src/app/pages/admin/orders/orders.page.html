@@ -29,6 +29,7 @@
         </label>
       }
       <app-search-input placeholder="Search reference, customer, brand, tracking…" [value]="query().search" (search)="onSearch($event)" />
+      <app-age-sort class="wide-only" by="sort" />
       <app-date-range-filter label="Created" [from]="query().from" [to]="query().to" (changed)="setRange($event)" />
       <label class="page-size sort-phone">
         Sort

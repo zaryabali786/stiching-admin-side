@@ -7,6 +7,7 @@ import { apiErrorMessage } from '../../../core/services/api.service';
 import { PartnerAdminService, PartnerCreateInput, PartnerListRow, PermissionModule } from '../../../core/services/partner-admin.service';
 import { UiService } from '../../../core/services/ui.service';
 import { EmptyStateComponent } from '../../../shared/components/empty-state.component';
+import { Age, AgeSortComponent, ageParam } from '../../../shared/components/age-sort.component';
 import { PaginationComponent } from '../../../shared/components/pagination.component';
 import { SearchInputComponent } from '../../../shared/components/search-input.component';
 import { PermissionMatrixComponent } from '../../../shared/components/permission-matrix/permission-matrix.component';
@@ -24,6 +25,7 @@ interface ListQuery {
   status: StatusFilter;
   search: string;
   page: number;
+  age: Age | null;
 }
 
 interface NewPartnerForm {
@@ -44,7 +46,7 @@ interface Credential {
 @Component({
   selector: 'app-admin-partners',
   standalone: true,
-  imports: [IonSpinner, EmptyStateComponent, PaginationComponent, SearchInputComponent, PermissionMatrixComponent, TempPasswordDialogComponent, PartnerDetailComponent],
+  imports: [AgeSortComponent, IonSpinner, EmptyStateComponent, PaginationComponent, SearchInputComponent, PermissionMatrixComponent, TempPasswordDialogComponent, PartnerDetailComponent],
   templateUrl: './partners.page.html',
   styleUrls: ['./partners.page.scss'],
 })
@@ -60,7 +62,7 @@ export class AdminPartnersPage implements OnInit {
   readonly skeleton = [1, 2, 3, 4, 5, 6];
 
   readonly list = new PagedList<PartnerListRow, { modules: PermissionModule[] }>();
-  readonly query = signal<ListQuery>({ status: 'all', search: '', page: 1 });
+  readonly query = signal<ListQuery>({ status: 'all', search: '', page: 1, age: null });
   /** The partner whose drawer is open (kept in the URL as ?partner=). */
   readonly openId = signal<string | null>(null);
 
@@ -97,7 +99,7 @@ export class AdminPartnersPage implements OnInit {
   ngOnInit(): void {
     const params$ = this.route.queryParamMap.pipe(
       map((p) => ({
-        q: { status: oneOf(p.get('status'), STATUSES, 'all'), search: p.get('search') || '', page: intParam(p, 'page', 1) } as ListQuery,
+        q: { status: oneOf(p.get('status'), STATUSES, 'all'), search: p.get('search') || '', page: intParam(p, 'page', 1), age: ageParam(p) } as ListQuery,
         open: p.get('partner'),
       }))
     );
@@ -106,11 +108,11 @@ export class AdminPartnersPage implements OnInit {
     this.list.connect(
       params$.pipe(
         map((p) => p.q),
-        distinctUntilChanged((a, b) => a.status === b.status && a.search === b.search && a.page === b.page)
+        distinctUntilChanged((a, b) => a.status === b.status && a.search === b.search && a.page === b.page && a.age === b.age)
       ),
       (q) => {
         this.query.set(q);
-        return this.svc.listPartners({ status: q.status === 'all' ? null : q.status, search: q.search, page: q.page, limit: PAGE_LIMIT });
+        return this.svc.listPartners({ status: q.status === 'all' ? null : q.status, search: q.search, age: q.age, page: q.page, limit: PAGE_LIMIT });
       },
       this.destroyRef
     );

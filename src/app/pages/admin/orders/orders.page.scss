@@ -5,4 +5,4 @@
 
 /* sort choice replaces the clickable column headings, which a phone card list does not have */
 .sort-phone { display: none; }
-@media (max-width: 700px) { .sort-phone { display: grid; } }
+@media (max-width: 700px) { .sort-phone { display: grid; } .wide-only { display: none; } }

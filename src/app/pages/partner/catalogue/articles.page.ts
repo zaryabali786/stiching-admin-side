@@ -15,6 +15,7 @@ import { AuthService } from '../../../core/services/auth.service';
 import { compressImage } from '../../../core/utils/image';
 import { PkrPipe } from '../../../shared/pipes';
 import { SearchInputComponent } from '../../../shared/components/search-input.component';
+import { Age, AgeSortComponent, ageParam } from '../../../shared/components/age-sort.component';
 import { PaginationComponent } from '../../../shared/components/pagination.component';
 import { EmptyStateComponent } from '../../../shared/components/empty-state.component';
 import { StatusBadgeComponent } from '../../../shared/components/status-badge.component';
@@ -37,6 +38,7 @@ interface ArticleQuery {
   search: string;
   status: StatusFilter;
   page: number;
+  age: Age | null;
 }
 
 interface TypeForm {
@@ -67,7 +69,7 @@ interface ArticleForm {
 @Component({
   selector: 'app-partner-articles',
   standalone: true,
-  imports: [CanDirective, IonIcon, IonSpinner, PkrPipe, SearchInputComponent, PaginationComponent, EmptyStateComponent, StatusBadgeComponent],
+  imports: [AgeSortComponent, CanDirective, IonIcon, IonSpinner, PkrPipe, SearchInputComponent, PaginationComponent, EmptyStateComponent, StatusBadgeComponent],
   templateUrl: './articles.page.html',
   styleUrls: ['./articles.page.scss'],
 })
@@ -132,7 +134,7 @@ export class PartnerArticlesPage implements OnInit {
 
   // ── Articles (right) ──
   readonly articles = new PagedList<Article>();
-  readonly aq = signal<ArticleQuery>({ type: '', search: '', status: 'all', page: 1 });
+  readonly aq = signal<ArticleQuery>({ type: '', search: '', status: 'all', page: 1, age: null });
   readonly selectedType = signal<ArticleType | null>(null);
   readonly selectedName = computed(() => this.selectedType()?.name ?? this.articles.items()[0]?.type?.name ?? 'this type');
   readonly articleBusy = signal<string | null>(null);
@@ -192,6 +194,7 @@ export class PartnerArticlesPage implements OnInit {
     const parse = (p: ParamMap): ArticleQuery => ({
       type: p.get('type') || '',
       search: p.get('search') || '',
+      age: ageParam(p),
       status: oneOf(p.get('status'), STATUSES, 'all'),
       page: intParam(p, 'page', 1),
     });
@@ -201,11 +204,11 @@ export class PartnerArticlesPage implements OnInit {
     const articles$ = this.route.queryParamMap.pipe(
       map(parse),
       filter((q) => !!q.type),
-      distinctUntilChanged((a, b) => a.type === b.type && a.search === b.search && a.status === b.status && a.page === b.page)
+      distinctUntilChanged((a, b) => a.type === b.type && a.search === b.search && a.status === b.status && a.page === b.page && a.age === b.age)
     );
     this.articles.connect(
       articles$,
-      (q) => this.catalogue.listArticles(q.type, { search: q.search, status: q.status, page: q.page, limit: ARTICLE_LIMIT, sort: 'sort_order', dir: 'asc' }),
+      (q) => this.catalogue.listArticles(q.type, { search: q.search, age: q.age, status: q.status, page: q.page, limit: ARTICLE_LIMIT, sort: 'sort_order', dir: 'asc' }),
       this.destroyRef
     );
   }

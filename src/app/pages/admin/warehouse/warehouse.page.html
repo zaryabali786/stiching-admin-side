@@ -49,6 +49,7 @@
     </div>
     <div class="toolbar-end">
       <app-search-input [placeholder]="isTransfers() ? 'Search transfer code…' : 'Search order, customer, tracking…'" [value]="query().search" (search)="onSearch($event)" />
+      <app-age-sort [initial]="query().tab === 'needs_label' || query().tab === 'labelled' ? 'oldest' : 'newest'" />
     </div>
   </div>
 

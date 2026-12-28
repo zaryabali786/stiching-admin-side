@@ -34,6 +34,7 @@ import { UiService } from '../../../core/services/ui.service';
 import { DayPipe, TimeAgoPipe } from '../../../shared/pipes';
 import { CodPaymentPanelComponent } from '../../../shared/components/cod-payment-panel/cod-payment-panel.component';
 import { EmptyStateComponent } from '../../../shared/components/empty-state.component';
+import { Age, AgeSortComponent, ageParam } from '../../../shared/components/age-sort.component';
 import { SearchInputComponent } from '../../../shared/components/search-input.component';
 import { QrCodeComponent } from '../../../shared/components/qr-code.component';
 import { StatusBadgeComponent } from '../../../shared/components/status-badge.component';
@@ -78,7 +79,7 @@ interface IssueForm {
 @Component({
   selector: 'app-partner-receiving',
   standalone: true,
-  imports: [NgClass, RouterLink, CanDirective, CodPaymentPanelComponent, CourierSelectComponent, FormsModule, IonSpinner, DayPipe, TimeAgoPipe, QrCodeComponent, EmptyStateComponent, SearchInputComponent, StatusBadgeComponent, VoiceNoteFieldComponent, VoiceNotePlayComponent],
+  imports: [AgeSortComponent, NgClass, RouterLink, CanDirective, CodPaymentPanelComponent, CourierSelectComponent, FormsModule, IonSpinner, DayPipe, TimeAgoPipe, QrCodeComponent, EmptyStateComponent, SearchInputComponent, StatusBadgeComponent, VoiceNoteFieldComponent, VoiceNotePlayComponent],
   templateUrl: './receiving.page.html',
   styleUrls: ['./receiving.page.scss'],
 })
@@ -113,6 +114,8 @@ export class PartnerReceivingPage implements OnInit {
   // List state (mirrors the URL)
   readonly tab = signal<ReceivingTab>('expected');
   readonly search = signal('');
+  /** Newest / Oldest, from the page address (null: the tab's own order). */
+  private age: Age | null = null;
   /** Infinite scroll: how many steps (pages) are loaded, and whether one more is being fetched. */
   readonly loadingMore = signal(false);
   private loaded = 1;
@@ -212,19 +215,20 @@ export class PartnerReceivingPage implements OnInit {
     const params$ = this.route.queryParamMap.pipe(
       map((q) => {
         const t = q.get('tab') as ReceivingTab;
-        return { tab: TABS.some((x) => x.value === t) ? t : ('expected' as ReceivingTab), search: (q.get('search') || '').trim() };
+        return { tab: TABS.some((x) => x.value === t) ? t : ('expected' as ReceivingTab), search: (q.get('search') || '').trim(), age: ageParam(q) };
       }),
-      distinctUntilChanged((x, y) => x.tab === y.tab && x.search === y.search)
+      distinctUntilChanged((x, y) => x.tab === y.tab && x.search === y.search && x.age === y.age)
     );
     merge(
       params$.pipe(map((p) => ({ p, soft: false }))),
       // an action was done (or "Try again"): the same list again; a soft one keeps what is on the screen until the answer comes
-      this.reload$.pipe(map(() => ({ p: { tab: this.tab(), search: this.search() }, soft: this.silent })))
+      this.reload$.pipe(map(() => ({ p: { tab: this.tab(), search: this.search(), age: this.age }, soft: this.silent })))
     )
       .pipe(
         tap(({ p, soft }) => {
           this.tab.set(p.tab);
           this.search.set(p.search);
+          this.age = p.age;
           this.error.set(null);
           this.silent = false;
           if (!soft) {
@@ -236,7 +240,7 @@ export class PartnerReceivingPage implements OnInit {
         switchMap(({ p, soft }) => {
           const steps = soft ? Math.min(Math.max(this.loaded, 1), MAX_REFRESH_PAGES) : 1;
           const gen = ++this.gen;
-          return forkJoin(Array.from({ length: steps }, (_, i) => this.partner.receiving({ tab: p.tab, search: p.search, page: i + 1, limit: PAGE_SIZE }))).pipe(
+          return forkJoin(Array.from({ length: steps }, (_, i) => this.partner.receiving({ tab: p.tab, search: p.search, age: p.age, page: i + 1, limit: PAGE_SIZE }))).pipe(
             map((rs) => ({ rs, err: null as string | null, gen })),
             catchError((e) => of({ rs: null, err: apiErrorMessage(e), gen }))
           );
@@ -310,7 +314,7 @@ export class PartnerReceivingPage implements OnInit {
     const gen = this.gen;
     const next = this.loaded + 1;
     this.loadingMore.set(true);
-    this.partner.receiving({ tab: this.tab(), search: this.search(), page: next, limit: PAGE_SIZE }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    this.partner.receiving({ tab: this.tab(), search: this.search(), age: this.age, page: next, limit: PAGE_SIZE }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (r) => {
         this.loadingMore.set(false);
         if (gen !== this.gen) return;

@@ -6,6 +6,7 @@ import { AdminService, PRICE_CATEGORY_OPTIONS, PriceCategory, PriceItem, PriceIt
 import { UiService } from '../../../core/services/ui.service';
 import { PkrPipe } from '../../../shared/pipes';
 import { SearchInputComponent } from '../../../shared/components/search-input.component';
+import { Age, AgeSortComponent, ageParam } from '../../../shared/components/age-sort.component';
 import { PaginationComponent } from '../../../shared/components/pagination.component';
 import { EmptyStateComponent } from '../../../shared/components/empty-state.component';
 import { PagedList, SKELETON_ROWS, intParam, oneOf, setQuery } from '../admin-list';
@@ -16,6 +17,7 @@ interface PriceQuery {
   category: PriceCategory | 'all';
   search: string;
   page: number;
+  age: Age | null;
 }
 
 interface PriceForm {
@@ -31,7 +33,7 @@ interface PriceForm {
 @Component({
   selector: 'app-admin-price-list',
   standalone: true,
-  imports: [RouterLink, IonSpinner, PkrPipe, SearchInputComponent, PaginationComponent, EmptyStateComponent],
+  imports: [AgeSortComponent, RouterLink, IonSpinner, PkrPipe, SearchInputComponent, PaginationComponent, EmptyStateComponent],
   templateUrl: './price-list.page.html',
   styleUrls: ['./price-list.page.scss'],
 })
@@ -45,7 +47,7 @@ export class AdminPriceListPage implements OnInit {
   readonly categories = PRICE_CATEGORY_OPTIONS;
   readonly skeleton = SKELETON_ROWS;
   readonly list = new PagedList<PriceItem>();
-  readonly query = signal<PriceQuery>({ category: 'all', search: '', page: 1 });
+  readonly query = signal<PriceQuery>({ category: 'all', search: '', page: 1, age: null });
   readonly busyId = signal<string | null>(null);
 
   readonly form = signal<PriceForm | null>(null);
@@ -71,15 +73,16 @@ export class AdminPriceListPage implements OnInit {
       map((p): PriceQuery => ({
         category: oneOf(p.get('category'), CATEGORIES, 'all'),
         search: p.get('search') || '',
+        age: ageParam(p),
         page: intParam(p, 'page', 1),
       })),
-      distinctUntilChanged((a, b) => a.category === b.category && a.search === b.search && a.page === b.page)
+      distinctUntilChanged((a, b) => a.category === b.category && a.search === b.search && a.page === b.page && a.age === b.age)
     );
     this.list.connect(
       q$,
       (q) => {
         this.query.set(q);
-        return this.admin.listPriceItems({ category: q.category === 'all' ? '' : q.category, search: q.search, page: q.page, limit: 20 });
+        return this.admin.listPriceItems({ category: q.category === 'all' ? '' : q.category, search: q.search, age: q.age, page: q.page, limit: 20 });
       },
       this.destroyRef
     );

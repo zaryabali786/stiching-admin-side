@@ -151,6 +151,7 @@ export interface PartnerPatch {
 }
 
 export interface PartnerListParams {
+  age?: 'newest' | 'oldest' | null;
   search?: string;
   status?: 'active' | 'inactive' | null;
   page?: number;

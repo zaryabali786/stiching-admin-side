@@ -1,3 +1,4 @@
+import { Age, AgeSortComponent } from '../../../shared/components/age-sort.component';
 import { DatePipe } from '@angular/common';
 import { Component, DestroyRef, ElementRef, OnInit, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -55,7 +56,7 @@ const dayLabel = (d: Date): string => {
 @Component({
   selector: 'app-admin-support',
   standalone: true,
-  imports: [FormsModule, DatePipe, IonSpinner, TimeAgoPipe, VoicePlayerComponent],
+  imports: [AgeSortComponent, FormsModule, DatePipe, IonSpinner, TimeAgoPipe, VoicePlayerComponent],
   template: `
     <div class="page" [class.has-thread]="!!currentId()">
       <header class="page-header head">
@@ -72,6 +73,7 @@ const dayLabel = (d: Date): string => {
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm9 16-4-4"/></svg>
             <input type="search" placeholder="Search name, email or code…" aria-label="Search conversations" [ngModel]="search()" (ngModelChange)="onSearch($event)" />
           </label>
+          <app-age-sort class="age" [value]="age()" (changed)="age.set($event); loadList(true)" />
           @if (loading() && !conversations().length) {
             <ul class="convs" aria-hidden="true">
               @for (i of [1, 2, 3, 4, 5]; track i) {
@@ -159,6 +161,7 @@ const dayLabel = (d: Date): string => {
     .thread-col { height: 70vh; }
     .search { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; border: 1px solid var(--c-line); border-radius: 12px; background: var(--c-surface); color: var(--c-muted); }
     .search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 16px; color: var(--c-ink); }
+    .age { display: flex; margin-top: 10px; }
     .search:focus-within { border-color: var(--c-dark-2); }
     .convs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; min-width: 0; }
     .convs li { min-width: 0; }
@@ -211,6 +214,7 @@ const dayLabel = (d: Date): string => {
       .back { display: flex; }
       .bubble { max-width: 84%; }
       .list-col { padding: 0; gap: 0; border: 0; background: transparent; box-shadow: none; }
+      .age { margin: 0 0 10px; }
       .search { margin: 2px 0 10px; height: 46px; border-radius: 14px; background: var(--c-surface); }
       .convs { gap: 0; background: var(--c-surface); border: 1px solid var(--c-line); border-radius: 16px; overflow: hidden; }
       .conv { border: 0; border-radius: 0; border-bottom: 1px solid var(--c-line); min-height: 72px; padding: 12px 14px; }
@@ -238,6 +242,7 @@ export class AdminSupportPage implements OnInit {
   readonly conversations = signal<Conversation[]>([]);
   readonly loading = signal(true);
   readonly search = signal('');
+  readonly age = signal<Age | null>(null);
   readonly currentId = signal<string | null>(null);
   readonly current = signal<Customer | null>(null);
   readonly messages = signal<SupportMsg[]>([]);
@@ -322,9 +327,9 @@ export class AdminSupportPage implements OnInit {
     });
   }
 
-  private loadList(silent = false): void {
+  loadList(silent = false): void {
     if (!silent) this.loading.set(true);
-    this.api.get<{ conversations: Conversation[] }>('/admin/support/conversations', { search: this.search() || undefined }).subscribe({
+    this.api.get<{ conversations: Conversation[] }>('/admin/support/conversations', { search: this.search() || undefined, age: this.age() ?? undefined }).subscribe({
       next: (r) => {
         this.conversations.set(r.conversations);
         this.loading.set(false);

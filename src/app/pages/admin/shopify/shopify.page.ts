@@ -7,6 +7,7 @@ import { IonSpinner } from '@ionic/angular';
 import { ApiService, apiErrorMessage } from '../../../core/services/api.service';
 import { UiService } from '../../../core/services/ui.service';
 import { EmptyStateComponent } from '../../../shared/components/empty-state.component';
+import { Age, AgeSortComponent, ageParam } from '../../../shared/components/age-sort.component';
 import { PaginationComponent } from '../../../shared/components/pagination.component';
 import { SearchInputComponent } from '../../../shared/components/search-input.component';
 import { PAGE_SIZES, PagedList, SKELETON_ROWS, intParam, setQuery } from '../admin-list';
@@ -45,6 +46,7 @@ interface OrdersQuery {
   store: string;
   page: number;
   limit: number;
+  age: Age | null;
 }
 
 /**
@@ -55,7 +57,7 @@ interface OrdersQuery {
   selector: 'app-admin-shopify',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RouterLink, IonSpinner, DatePipe, NgClass, SearchInputComponent, PaginationComponent, EmptyStateComponent],
+  imports: [AgeSortComponent, FormsModule, RouterLink, IonSpinner, DatePipe, NgClass, SearchInputComponent, PaginationComponent, EmptyStateComponent],
   template: `
     <div class="page">
       <header class="page-header">
@@ -227,6 +229,7 @@ interface OrdersQuery {
           <h2 class="panel-title pad">Shopify orders</h2>
           <div class="toolbar-row">
             <app-search-input placeholder="Search order number, customer email, store, SA number…" [value]="ordersQuery().search" (search)="setOrders({ search: $event })" />
+            <app-age-sort />
             <label class="filter">Store
               <select class="select" aria-label="Filter by store" (change)="setOrders({ store: $any($event.target).value })">
                 <option value="" [selected]="!ordersQuery().store">All stores</option>
@@ -409,7 +412,7 @@ export class AdminShopifyPage implements OnInit {
   readonly skeleton = SKELETON_ROWS;
   /** The orders table: one page at a time, searched on the server. The "needs attention" list and the numbers above use `queue`. */
   readonly orders = new PagedList<QueueRow>();
-  readonly ordersQuery = signal<OrdersQuery>({ search: '', store: '', page: 1, limit: 15 });
+  readonly ordersQuery = signal<OrdersQuery>({ search: '', store: '', page: 1, limit: 15, age: null });
 
   readonly loading = signal(true);
   readonly busy = signal(false);
@@ -450,7 +453,7 @@ export class AdminShopifyPage implements OnInit {
 
   ngOnInit(): void {
     const q$ = this.route.queryParamMap.pipe(
-      map((p): OrdersQuery => ({ search: p.get('search') || '', store: p.get('store') || '', page: intParam(p, 'page', 1), limit: intParam(p, 'limit', 15, PAGE_SIZES) })),
+      map((p): OrdersQuery => ({ search: p.get('search') || '', store: p.get('store') || '', page: intParam(p, 'page', 1), limit: intParam(p, 'limit', 15, PAGE_SIZES), age: ageParam(p) })),
       distinctUntilChanged((a, b) => JSON.stringify(a) === JSON.stringify(b))
     );
     this.orders.connect(

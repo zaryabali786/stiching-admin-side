@@ -1,3 +1,4 @@
+import { Age, AgeSortComponent } from '../age-sort.component';
 import { DatePipe } from '@angular/common';
 import { Component, DestroyRef, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -56,7 +57,7 @@ const timeZones = (): string[] => {
 @Component({
   selector: 'app-notification-center',
   standalone: true,
-  imports: [DatePipe, IonIcon, PaginationComponent],
+  imports: [AgeSortComponent, DatePipe, IonIcon, PaginationComponent],
   template: `
     @if (loadError()) {
       <div class="card empty-card"><p>{{ loadError() }}</p></div>
@@ -430,6 +431,7 @@ const timeZones = (): string[] => {
               }
               <input class="input" type="date" aria-label="From" (change)="setFilter('from', $any($event.target).value)" />
               <input class="input" type="date" aria-label="To" (change)="setFilter('to', $any($event.target).value ? $any($event.target).value + 'T23:59:59' : '')" />
+              <app-age-sort [value]="age()" (changed)="age.set($event); loadList(1)" />
             </div>
           }
 
@@ -840,6 +842,7 @@ export class NotificationCenterComponent {
   readonly listLoading = signal(false);
   readonly listError = signal<string | null>(null);
   private filters: Record<string, string> = {};
+  readonly age = signal<Age | null>(null);
   readonly detail = signal<NcBroadcast | null>(null);
   readonly detailMeta = signal<NcPageMeta | null>(null);
   readonly editing = signal<NcBroadcast | null>(null);
@@ -1016,6 +1019,7 @@ export class NotificationCenterComponent {
   setTab(t: Tab): void {
     this.tab.set(t);
     this.filters = {};
+    this.age.set(null);
     if (t !== 'compose') this.loadList(1);
   }
 
@@ -1186,7 +1190,7 @@ export class NotificationCenterComponent {
     this.listLoading.set(true);
     this.listError.set(null);
     this.api
-      .list(this.portal(), { ...this.filters, ...(this.tab() === 'scheduled' ? { scheduled: 'true' } : {}), page, limit: 15 })
+      .list(this.portal(), { ...this.filters, ...(this.tab() === 'scheduled' ? { scheduled: 'true' } : { age: this.age() }), page, limit: 15 })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ items, meta }) => { this.rows.set(items); this.listMeta.set(meta); this.listLoading.set(false); },

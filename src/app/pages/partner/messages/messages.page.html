@@ -9,6 +9,7 @@
         @if (unreadTotal() > 0) { <span class="badge amber">{{ unreadTotal() }} unread</span> }
       </div>
       <app-search-input placeholder="Search order, customer, brand…" [value]="search()" (search)="onSearch($event)" />
+      <app-age-sort />
       <div class="chips" role="group" aria-label="Show">
         @for (f of filters; track f) {
           <button type="button" class="chip" [class.active]="filter() === f" [attr.aria-pressed]="filter() === f" (click)="setFilter(f)">

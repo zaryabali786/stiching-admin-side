@@ -23,6 +23,7 @@ import { LanguageService } from '../../../core/services/language.service';
 import { BadgeService } from '../../../core/services/badge.service';
 import { apiErrorMessage } from '../../../core/services/api.service';
 import { SearchInputComponent } from '../../../shared/components/search-input.component';
+import { Age, AgeSortComponent, ageParam } from '../../../shared/components/age-sort.component';
 import { ScanReceiveComponent } from '../../../shared/components/scan-receive/scan-receive.component';
 import { QrScannerComponent } from '../../../shared/components/qr-scanner.component';
 import { ArticlePrintDialogComponent } from '../../../shared/components/article-print/article-print-dialog.component';
@@ -41,6 +42,7 @@ interface Filters {
   masterId: string | null;
   rush: boolean;
   delayed: boolean;
+  age: Age | null;
 }
 
 const PAGE_SIZE = 15;
@@ -48,7 +50,7 @@ const PAGE_SIZE = 15;
 @Component({
   selector: 'app-partner-production',
   standalone: true,
-  imports: [CanDirective,
+  imports: [AgeSortComponent, CanDirective,
     IonSpinner,
     SearchInputComponent,
     ScanReceiveComponent,
@@ -84,7 +86,7 @@ export class PartnerProductionPage implements OnInit {
   readonly delayedCount = signal(0);
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
-  readonly filters = signal<Filters>({ search: '', masterId: null, rush: false, delayed: false });
+  readonly filters = signal<Filters>({ search: '', masterId: null, rush: false, delayed: false, age: null });
 
   readonly masters = signal<MasterTeam[]>([]);
   readonly suggestion = signal<Suggestions | null>(null);
@@ -579,6 +581,7 @@ function parseFilters(p: ParamMap): Filters {
     masterId: p.get('master') || null,
     rush: p.get('rush') === 'true',
     delayed: p.get('delayed') === 'true',
+    age: ageParam(p),
   };
 }
 
@@ -588,6 +591,7 @@ function toApiFilters(f: Filters): BoardFilters {
     masterId: f.masterId,
     priority: f.rush ? 'rush' : null,
     delayed: f.delayed || null,
+    age: f.age,
   };
 }
 

@@ -8,6 +8,7 @@ import { chartTitle } from '../../../core/utils/measurements';
 import { UiService } from '../../../core/services/ui.service';
 import { DayPipe, PkrPipe, TimeAgoPipe } from '../../../shared/pipes';
 import { SearchInputComponent } from '../../../shared/components/search-input.component';
+import { AgeSortComponent } from '../../../shared/components/age-sort.component';
 import { PaginationComponent } from '../../../shared/components/pagination.component';
 import { EmptyStateComponent } from '../../../shared/components/empty-state.component';
 import { StatusBadgeComponent } from '../../../shared/components/status-badge.component';
@@ -30,7 +31,7 @@ const sameQuery = (a: CustomerQuery, b: CustomerQuery): boolean =>
 @Component({
   selector: 'app-admin-customers',
   standalone: true,
-  imports: [RouterLink, DayPipe, PkrPipe, TimeAgoPipe, SearchInputComponent, PaginationComponent, EmptyStateComponent, StatusBadgeComponent],
+  imports: [AgeSortComponent, RouterLink, DayPipe, PkrPipe, TimeAgoPipe, SearchInputComponent, PaginationComponent, EmptyStateComponent, StatusBadgeComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './customers.page.html',
   styleUrls: ['./customers.page.scss'],

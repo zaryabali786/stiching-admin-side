@@ -9,6 +9,7 @@ import { PartnerOrderDetail, PartnerOrderRow, PartnerService } from '../../../co
 import { DayPipe, PkrPipe } from '../../../shared/pipes';
 import { BrandLogoComponent } from '../../../shared/components/brand-logo.component';
 import { EmptyStateComponent } from '../../../shared/components/empty-state.component';
+import { AgeSortComponent, ageParam } from '../../../shared/components/age-sort.component';
 import { PaginationComponent } from '../../../shared/components/pagination.component';
 import { SearchInputComponent } from '../../../shared/components/search-input.component';
 import { StatusBadgeComponent } from '../../../shared/components/status-badge.component';
@@ -17,7 +18,7 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge.co
 @Component({
   selector: 'app-partner-orders',
   standalone: true,
-  imports: [DayPipe, PkrPipe, BrandLogoComponent, EmptyStateComponent, PaginationComponent, SearchInputComponent, StatusBadgeComponent],
+  imports: [AgeSortComponent, DayPipe, PkrPipe, BrandLogoComponent, EmptyStateComponent, PaginationComponent, SearchInputComponent, StatusBadgeComponent],
   templateUrl: './orders.page.html',
   styleUrls: ['./orders.page.scss'],
 })
@@ -91,7 +92,7 @@ export class PartnerOrdersPage implements OnInit {
 
     combineLatest([this.route.queryParamMap, this.reload$.pipe(startWith(undefined))])
       .pipe(
-        map(([q]) => ({ search: (q.get('search') || '').trim(), page: Math.max(1, parseInt(q.get('page') || '1', 10) || 1) })),
+        map(([q]) => ({ search: (q.get('search') || '').trim(), page: Math.max(1, parseInt(q.get('page') || '1', 10) || 1), age: ageParam(q) })),
         tap((s) => {
           this.search.set(s.search);
           this.error.set(null);
@@ -99,7 +100,7 @@ export class PartnerOrdersPage implements OnInit {
           this.quiet = false;
         }),
         switchMap((s) =>
-          this.partner.allOrders({ search: s.search, page: s.page, limit: 10 }).pipe(
+          this.partner.allOrders({ search: s.search, age: s.age, page: s.page, limit: 10 }).pipe(
             map((r) => ({ r, err: null as string | null })),
             catchError((e) => of({ r: null, err: apiErrorMessage(e) }))
           )

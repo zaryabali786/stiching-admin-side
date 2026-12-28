@@ -356,6 +356,7 @@ export interface BoardFilters {
   tailorId?: string | null;
   priority?: 'rush' | null;
   delayed?: boolean | null;
+  age?: 'newest' | 'oldest' | null;
 }
 
 export interface MoveResult {
@@ -460,7 +461,7 @@ export class ProductionService {
   }
 
   /** Orders as parents, every article under them with where it is and who received it. */
-  orders(params: { search?: string; page?: number; limit?: number }) {
+  orders(params: { age?: string; search?: string; page?: number; limit?: number }) {
     return this.api.list<ProductionOrderRow>(`${this.base}/orders`, params as Record<string, string | number | undefined>);
   }
 
@@ -540,5 +541,6 @@ function filterParams(f: BoardFilters): Record<string, string | null> {
     tailorId: f.tailorId || null,
     priority: f.priority === 'rush' ? 'rush' : null,
     delayed: f.delayed ? 'true' : null,
+    age: f.age || null,
   };
 }
