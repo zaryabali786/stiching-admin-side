@@ -10,6 +10,7 @@ import { BadgeService } from '../../../core/services/badge.service';
 import { UiService } from '../../../core/services/ui.service';
 import { DayPipe, HumanizePipe, PkrPipe } from '../../../shared/pipes';
 import { SearchInputComponent } from '../../../shared/components/search-input.component';
+import { Age, AgeSortComponent, ageParam } from '../../../shared/components/age-sort.component';
 import { PaginationComponent } from '../../../shared/components/pagination.component';
 import { EmptyStateComponent } from '../../../shared/components/empty-state.component';
 import { StatusBadgeComponent } from '../../../shared/components/status-badge.component';
@@ -22,12 +23,13 @@ interface WarehouseQuery {
   tab: WarehouseTab;
   search: string;
   page: number;
+  age: Age | null;
 }
 
 @Component({
   selector: 'app-admin-warehouse',
   standalone: true,
-  imports: [CourierSelectComponent, IonSpinner, DayPipe, HumanizePipe, PkrPipe, SearchInputComponent, PaginationComponent, EmptyStateComponent, StatusBadgeComponent],
+  imports: [AgeSortComponent, CourierSelectComponent, IonSpinner, DayPipe, HumanizePipe, PkrPipe, SearchInputComponent, PaginationComponent, EmptyStateComponent, StatusBadgeComponent],
   templateUrl: './warehouse.page.html',
   styleUrls: ['./warehouse.page.scss'],
 })
@@ -48,7 +50,7 @@ export class AdminWarehousePage implements OnInit {
     { key: 'delivered', label: 'Delivered' },
   ];
 
-  readonly query = signal<WarehouseQuery>({ tab: 'transfers', search: '', page: 1 });
+  readonly query = signal<WarehouseQuery>({ tab: 'transfers', search: '', page: 1, age: null });
   readonly transfers = new PagedList<Transfer>();
   readonly parcels = new PagedList<Parcel>();
   readonly summary = signal<WarehouseSummary | null>(null);
@@ -78,20 +80,21 @@ export class AdminWarehousePage implements OnInit {
       map((p): WarehouseQuery => ({
         tab: oneOf(p.get('tab'), TABS, 'transfers'),
         search: p.get('search') || '',
+        age: ageParam(p),
         page: intParam(p, 'page', 1),
       })),
-      distinctUntilChanged((a, b) => a.tab === b.tab && a.search === b.search && a.page === b.page)
+      distinctUntilChanged((a, b) => a.tab === b.tab && a.search === b.search && a.page === b.page && a.age === b.age)
     );
     q$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((q) => this.query.set(q));
 
     this.transfers.connect(
       q$.pipe(filter((q) => q.tab === 'transfers')),
-      (q) => this.admin.listTransfers({ status: 'in_transit', search: q.search, page: q.page, limit: 10 }),
+      (q) => this.admin.listTransfers({ status: 'in_transit', search: q.search, age: q.age, page: q.page, limit: 10 }),
       this.destroyRef
     );
     this.parcels.connect(
       q$.pipe(filter((q) => q.tab !== 'transfers')),
-      (q) => this.admin.listParcels({ status: q.tab as ShipmentStatus, search: q.search, page: q.page, limit: 15 }),
+      (q) => this.admin.listParcels({ status: q.tab as ShipmentStatus, search: q.search, age: q.age, page: q.page, limit: 15 }),
       this.destroyRef
     );
     this.loadSummary();

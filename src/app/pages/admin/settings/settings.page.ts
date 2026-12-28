@@ -12,6 +12,7 @@ import { DayPipe } from '../../../shared/pipes';
 import { GeoService } from '../../../core/services/geo.service';
 import { GeoPickerComponent } from '../../../shared/components/geo-picker.component';
 import { SearchInputComponent } from '../../../shared/components/search-input.component';
+import { Age, AgeSortComponent, ageParam } from '../../../shared/components/age-sort.component';
 import { PaginationComponent } from '../../../shared/components/pagination.component';
 import { DeleteAccountDialogComponent } from '../../../shared/components/delete-account-dialog.component';
 import { EmptyStateComponent } from '../../../shared/components/empty-state.component';
@@ -28,6 +29,7 @@ interface SettingsQuery {
   search: string;
   page: number;
   limit: number;
+  age: Age | null;
 }
 
 interface AccessDialog {
@@ -53,7 +55,7 @@ const ROLE_LABELS: Record<Role, string> = { admin: 'Admin', partner_staff: 'Part
 @Component({
   selector: 'app-admin-settings',
   standalone: true,
-  imports: [RouterLink, IonSpinner, DayPipe, GeoPickerComponent, SearchInputComponent, PaginationComponent, EmptyStateComponent, DeleteAccountDialogComponent],
+  imports: [AgeSortComponent, RouterLink, IonSpinner, DayPipe, GeoPickerComponent, SearchInputComponent, PaginationComponent, EmptyStateComponent, DeleteAccountDialogComponent],
   templateUrl: './settings.page.html',
   styleUrls: ['./settings.page.scss'],
 })
@@ -82,7 +84,7 @@ export class AdminSettingsPage implements OnInit {
   /** User management is for full admins only; a restricted admin lands on the first settings tab. */
   private readonly defaultTab: SettingsTab = this.auth.isFullAdmin() ? 'team' : 'address';
   readonly deleteOpen = signal(false);
-  readonly query = signal<SettingsQuery>({ tab: this.defaultTab, role: 'staff', search: '', page: 1, limit: 15 });
+  readonly query = signal<SettingsQuery>({ tab: this.defaultTab, role: 'staff', search: '', page: 1, limit: 15, age: null });
   readonly list = new PagedList<AdminUser>();
   readonly busyId = signal<string | null>(null);
 
@@ -378,6 +380,7 @@ export class AdminSettingsPage implements OnInit {
         tab: this.auth.isFullAdmin() || p.get('tab') !== 'team' ? oneOf(p.get('tab'), TABS, this.defaultTab) : this.defaultTab,
         role: oneOf(p.get('role'), TEAM_ROLES, 'staff'),
         search: p.get('search') || '',
+        age: ageParam(p),
         page: intParam(p, 'page', 1),
         limit: intParam(p, 'limit', 15, PAGE_SIZES),
       })),
@@ -387,7 +390,7 @@ export class AdminSettingsPage implements OnInit {
 
     this.list.connect(
       q$.pipe(filter((q) => q.tab === 'team' && this.auth.isFullAdmin())),
-      (q) => this.admin.listUsers({ role: q.role, search: q.search, page: q.page, limit: q.limit }),
+      (q) => this.admin.listUsers({ role: q.role, search: q.search, age: q.age, page: q.page, limit: q.limit }),
       this.destroyRef
     );
 

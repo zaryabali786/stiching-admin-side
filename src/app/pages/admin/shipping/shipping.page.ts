@@ -6,6 +6,7 @@ import { AdminService, ShippingRate, ShippingRateInput } from '../../../core/ser
 import { UiService } from '../../../core/services/ui.service';
 import { HumanizePipe, PkrPipe } from '../../../shared/pipes';
 import { SearchInputComponent } from '../../../shared/components/search-input.component';
+import { Age, AgeSortComponent, ageParam } from '../../../shared/components/age-sort.component';
 import { PaginationComponent } from '../../../shared/components/pagination.component';
 import { EmptyStateComponent } from '../../../shared/components/empty-state.component';
 import { PagedList, SKELETON_ROWS, intParam, setQuery } from '../admin-list';
@@ -28,7 +29,7 @@ interface RateForm {
 @Component({
   selector: 'app-admin-shipping',
   standalone: true,
-  imports: [IonSpinner, PkrPipe, HumanizePipe, SearchInputComponent, PaginationComponent, EmptyStateComponent],
+  imports: [AgeSortComponent, IonSpinner, PkrPipe, HumanizePipe, SearchInputComponent, PaginationComponent, EmptyStateComponent],
   templateUrl: './shipping.page.html',
   styleUrls: ['./shipping.page.scss'],
 })
@@ -41,7 +42,7 @@ export class AdminShippingPage implements OnInit {
 
   readonly skeleton = SKELETON_ROWS;
   readonly list = new PagedList<ShippingRate>();
-  readonly query = signal<{ search: string; page: number }>({ search: '', page: 1 });
+  readonly query = signal<{ search: string; page: number; age: Age | null }>({ search: '', page: 1, age: null });
   readonly busyId = signal<string | null>(null);
   readonly form = signal<RateForm | null>(null);
   readonly saving = signal(false);
@@ -55,14 +56,14 @@ export class AdminShippingPage implements OnInit {
 
   ngOnInit(): void {
     const q$ = this.route.queryParamMap.pipe(
-      map((p) => ({ search: p.get('search') || '', page: intParam(p, 'page', 1) })),
-      distinctUntilChanged((a, b) => a.search === b.search && a.page === b.page)
+      map((p) => ({ search: p.get('search') || '', page: intParam(p, 'page', 1), age: ageParam(p) })),
+      distinctUntilChanged((a, b) => a.search === b.search && a.page === b.page && a.age === b.age)
     );
     this.list.connect(
       q$,
       (q) => {
         this.query.set(q);
-        return this.admin.listShippingRates({ search: q.search, page: q.page, limit: 20 });
+        return this.admin.listShippingRates({ search: q.search, age: q.age, page: q.page, limit: 20 });
       },
       this.destroyRef
     );

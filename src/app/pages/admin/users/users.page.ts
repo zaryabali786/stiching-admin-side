@@ -8,6 +8,7 @@ import { AuthService } from '../../../core/services/auth.service';
 import { RoleRecord, RolesApiService } from '../../../core/services/roles-api.service';
 import { UiService } from '../../../core/services/ui.service';
 import { EmptyStateComponent } from '../../../shared/components/empty-state.component';
+import { Age, AgeSortComponent } from '../../../shared/components/age-sort.component';
 import { PaginationComponent } from '../../../shared/components/pagination.component';
 import { SearchInputComponent } from '../../../shared/components/search-input.component';
 import { TempPasswordDialogComponent } from '../../../shared/components/partner-users-panel/temp-password-dialog.component';
@@ -39,7 +40,7 @@ interface Form {
 @Component({
   selector: 'app-admin-users-page',
   standalone: true,
-  imports: [RouterLink, IonSpinner, EmptyStateComponent, PaginationComponent, SearchInputComponent, TempPasswordDialogComponent, MultiSelectComponent],
+  imports: [AgeSortComponent, RouterLink, IonSpinner, EmptyStateComponent, PaginationComponent, SearchInputComponent, TempPasswordDialogComponent, MultiSelectComponent],
   template: `
     <div class="page">
       <header class="page-header">
@@ -54,7 +55,7 @@ interface Form {
         </div>
       </header>
 
-      <div class="toolbar"><app-search-input placeholder="Search name or email…" [value]="search()" (search)="onSearch($event)" /></div>
+      <div class="toolbar"><app-search-input placeholder="Search name or email…" [value]="search()" (search)="onSearch($event)" /><app-age-sort [value]="age()" (changed)="age.set($event); page.set(1)" /></div>
 
       <div class="table-card" [class.refreshing]="list.refreshing()">
         @if (list.error()) {
@@ -184,6 +185,7 @@ export class AdminUsersPage {
   readonly skeleton = SKELETON_ROWS;
   readonly me = computed(() => this.auth.user()?.id ?? null);
   readonly list = new PagedList<AdminUser>();
+  readonly age = signal<Age | null>(null);
   readonly search = signal('');
   readonly page = signal(1);
   readonly busyId = signal<string | null>(null);
@@ -196,8 +198,8 @@ export class AdminUsersPage {
 
   constructor() {
     this.list.connect(
-      toObservable(computed(() => ({ search: this.search(), page: this.page() }))),
-      (p) => this.admin.listUsers({ role: 'admin', search: p.search, page: p.page, limit: PAGE_LIMIT }),
+      toObservable(computed(() => ({ search: this.search(), page: this.page(), age: this.age() }))),
+      (p) => this.admin.listUsers({ role: 'admin', search: p.search, age: p.age, page: p.page, limit: PAGE_LIMIT }),
       this.destroyRef,
     );
     effect(() => untracked(() => this.loadRoles()));

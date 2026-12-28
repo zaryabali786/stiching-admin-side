@@ -8,6 +8,7 @@ import { apiErrorMessage } from '../../../core/services/api.service';
 import { UiService } from '../../../core/services/ui.service';
 import { DayPipe } from '../../../shared/pipes';
 import { SearchInputComponent } from '../../../shared/components/search-input.component';
+import { Age, AgeSortComponent, ageParam } from '../../../shared/components/age-sort.component';
 import { PaginationComponent } from '../../../shared/components/pagination.component';
 import { EmptyStateComponent } from '../../../shared/components/empty-state.component';
 import { StatusBadgeComponent } from '../../../shared/components/status-badge.component';
@@ -23,6 +24,7 @@ interface LookupQuery {
   status: StatusFilter;
   search: string;
   page: number;
+  age: Age | null;
 }
 
 interface LookupForm {
@@ -60,7 +62,7 @@ const COPY: Record<LookupKind, { title: string; one: string; subtitle: string; e
 @Component({
   selector: 'app-partner-lookup-list',
   standalone: true,
-  imports: [CanDirective, BrandLogoComponent, IonSpinner, DayPipe, SearchInputComponent, PaginationComponent, EmptyStateComponent, StatusBadgeComponent],
+  imports: [AgeSortComponent, CanDirective, BrandLogoComponent, IonSpinner, DayPipe, SearchInputComponent, PaginationComponent, EmptyStateComponent, StatusBadgeComponent],
   templateUrl: './lookup-list.page.html',
   styleUrls: ['./lookup-list.page.scss'],
 })
@@ -79,7 +81,7 @@ export class PartnerLookupListPage implements OnInit {
   readonly skeleton = SKELETON_ROWS;
 
   readonly list = new PagedList<LookupRow>();
-  readonly query = signal<LookupQuery>({ status: 'all', search: '', page: 1 });
+  readonly query = signal<LookupQuery>({ status: 'all', search: '', page: 1, age: null });
   readonly busyId = signal<string | null>(null);
 
   readonly form = signal<LookupForm | null>(null);
@@ -100,15 +102,16 @@ export class PartnerLookupListPage implements OnInit {
       map((p): LookupQuery => ({
         status: oneOf(p.get('status'), STATUSES, 'all'),
         search: p.get('search') || '',
+        age: ageParam(p),
         page: intParam(p, 'page', 1),
       })),
-      distinctUntilChanged((a, b) => a.status === b.status && a.search === b.search && a.page === b.page)
+      distinctUntilChanged((a, b) => a.status === b.status && a.search === b.search && a.page === b.page && a.age === b.age)
     );
     this.list.connect(
       q$,
       (q) => {
         this.query.set(q);
-        return this.catalogue.listLookup(this.kind, { status: q.status, search: q.search, page: q.page, limit: PAGE_LIMIT, sort: 'name', dir: 'asc' });
+        return this.catalogue.listLookup(this.kind, { status: q.status, search: q.search, age: q.age, page: q.page, limit: PAGE_LIMIT, sort: 'name', dir: 'asc' });
       },
       this.destroyRef
     );

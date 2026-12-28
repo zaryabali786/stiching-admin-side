@@ -5,6 +5,7 @@ import { distinctUntilChanged, map } from 'rxjs';
 import { ShopAdminService, ShopBrand, ShopProductRow } from '../../../core/services/shop-admin.service';
 import { UiService } from '../../../core/services/ui.service';
 import { EmptyStateComponent } from '../../../shared/components/empty-state.component';
+import { Age, AgeSortComponent, ageParam } from '../../../shared/components/age-sort.component';
 import { PaginationComponent } from '../../../shared/components/pagination.component';
 import { SearchInputComponent } from '../../../shared/components/search-input.component';
 import { PAGE_SIZES, PagedList, SKELETON_ROWS, intParam, oneOf, setQuery } from '../admin-list';
@@ -20,6 +21,7 @@ interface ProductQuery {
   visibility: (typeof VISIBILITY)[number];
   page: number;
   limit: number;
+  age: Age | null;
 }
 
 /** Ecommerce > Shop Products: the unified catalogue of every approved brand, with a switch to hide a product from OUR shop only. */
@@ -27,7 +29,7 @@ interface ProductQuery {
   selector: 'app-admin-shop-products',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, RouterLink, SearchInputComponent, PaginationComponent, EmptyStateComponent],
+  imports: [AgeSortComponent, DatePipe, RouterLink, SearchInputComponent, PaginationComponent, EmptyStateComponent],
   styleUrls: ['./ecommerce.page.scss'],
   template: `
     <div class="page">
@@ -42,6 +44,7 @@ interface ProductQuery {
 
       <div class="toolbar">
         <app-search-input placeholder="Search product or brand…" [value]="query().search" (search)="set({ search: $event })" />
+        <app-age-sort initial="" />
         @if (list.meta(); as m) { <span class="result-count">{{ m.total }} {{ m.total === 1 ? 'product' : 'products' }}</span> }
         <label class="page-size rows">
           Rows
@@ -134,7 +137,7 @@ export class AdminShopProductsPage implements OnInit {
   readonly skeleton = SKELETON_ROWS;
   readonly pageSizes = PAGE_SIZES;
   readonly list = new PagedList<ShopProductRow>();
-  readonly query = signal<ProductQuery>({ search: '', store: '', availability: 'all', visibility: 'all', page: 1, limit: 15 });
+  readonly query = signal<ProductQuery>({ search: '', store: '', availability: 'all', visibility: 'all', page: 1, limit: 15, age: null });
   readonly brands = signal<ShopBrand[]>([]);
   readonly busy = signal<string | null>(null);
 
@@ -143,6 +146,7 @@ export class AdminShopProductsPage implements OnInit {
     const q$ = this.route.queryParamMap.pipe(
       map((p): ProductQuery => ({
         search: p.get('search') || '',
+        age: ageParam(p),
         store: p.get('store') || '',
         availability: oneOf(p.get('availability'), AVAILABILITY, 'all'),
         visibility: oneOf(p.get('visibility'), VISIBILITY, 'all'),
@@ -155,7 +159,7 @@ export class AdminShopProductsPage implements OnInit {
       q$,
       (q) => {
         this.query.set(q);
-        return this.shop.products({ search: q.search, store: q.store, availability: q.availability, visibility: q.visibility, page: q.page, limit: q.limit });
+        return this.shop.products({ search: q.search, store: q.store, availability: q.availability, visibility: q.visibility, age: q.age, page: q.page, limit: q.limit });
       },
       this.destroyRef
     );

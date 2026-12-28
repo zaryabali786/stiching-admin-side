@@ -22,6 +22,7 @@
       }
     </div>
     <app-search-input placeholder="Order ref, customer code, article…" [value]="search()" (search)="onSearch($event)" />
+    <app-age-sort initial="oldest" />
   </div>
 
   @if (loading()) {

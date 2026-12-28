@@ -1080,7 +1080,7 @@ export class AdminService {
   }
 
   // ── Users & roles ──
-  listUsers(params: { role?: UserRoleFilter; search?: string; page?: number; limit?: number }): Observable<Paged<AdminUser>> {
+  listUsers(params: { age?: 'newest' | 'oldest' | null; role?: UserRoleFilter; search?: string; page?: number; limit?: number }): Observable<Paged<AdminUser>> {
     return this.api.list<AdminUser>('/admin/users', params as ListParams);
   }
 
@@ -1120,7 +1120,7 @@ export class AdminService {
   }
 
   // ── Price list ──
-  listPriceItems(params: { category?: PriceCategory | ''; active?: boolean; search?: string; page?: number; limit?: number; sort?: string; dir?: 'asc' | 'desc' }): Observable<Paged<PriceItem>> {
+  listPriceItems(params: { age?: 'newest' | 'oldest' | null; category?: PriceCategory | ''; active?: boolean; search?: string; page?: number; limit?: number; sort?: string; dir?: 'asc' | 'desc' }): Observable<Paged<PriceItem>> {
     return this.api.list<PriceItem>('/admin/price-items', params as ListParams);
   }
 
@@ -1137,7 +1137,7 @@ export class AdminService {
   }
 
   // ── Shipping rates ──
-  listShippingRates(params: { search?: string; page?: number; limit?: number; active?: boolean; sort?: string; dir?: 'asc' | 'desc' }): Observable<Paged<ShippingRate>> {
+  listShippingRates(params: { age?: 'newest' | 'oldest' | null; search?: string; page?: number; limit?: number; active?: boolean; sort?: string; dir?: 'asc' | 'desc' }): Observable<Paged<ShippingRate>> {
     return this.api.list<ShippingRate>('/admin/shipping-rates', params as ListParams);
   }
 
@@ -1211,7 +1211,7 @@ export class AdminService {
   }
 
   // ── Invoices ──
-  listInvoices(params: { tab?: InvoiceTab; search?: string; page?: number; limit?: number }): Observable<Paged<InvoiceListRow, InvoiceListMeta>> {
+  listInvoices(params: { age?: 'newest' | 'oldest' | null; tab?: InvoiceTab; search?: string; page?: number; limit?: number }): Observable<Paged<InvoiceListRow, InvoiceListMeta>> {
     return this.api.list<InvoiceListRow, InvoiceListMeta>('/admin/invoices', params as ListParams);
   }
 
@@ -1245,7 +1245,7 @@ export class AdminService {
     return this.api.get<WarehouseSummary>('/admin/warehouse/summary');
   }
 
-  listTransfers(params: { status?: 'in_transit' | 'received'; search?: string; page?: number; limit?: number }): Observable<Paged<Transfer>> {
+  listTransfers(params: { age?: 'newest' | 'oldest' | null; status?: 'in_transit' | 'received'; search?: string; page?: number; limit?: number }): Observable<Paged<Transfer>> {
     return this.api.list<Transfer>('/admin/warehouse/transfers', params as ListParams);
   }
 
@@ -1253,7 +1253,7 @@ export class AdminService {
     return this.send<null>('POST', `/admin/warehouse/transfers/${id}/receive`);
   }
 
-  listParcels(params: { status?: ShipmentStatus; search?: string; page?: number; limit?: number }): Observable<Paged<Parcel>> {
+  listParcels(params: { age?: 'newest' | 'oldest' | null; status?: ShipmentStatus; search?: string; page?: number; limit?: number }): Observable<Paged<Parcel>> {
     return this.api.list<Parcel>('/admin/warehouse/parcels', params as ListParams);
   }
 

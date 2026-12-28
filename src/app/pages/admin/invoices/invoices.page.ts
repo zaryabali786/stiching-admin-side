@@ -5,6 +5,7 @@ import { distinctUntilChanged, map } from 'rxjs';
 import { AdminService, InvoiceListMeta, InvoiceListRow, InvoiceTab } from '../../../core/services/admin.service';
 import { DayPipe, PkrPipe, TimeAgoPipe } from '../../../shared/pipes';
 import { SearchInputComponent } from '../../../shared/components/search-input.component';
+import { Age, AgeSortComponent, ageParam } from '../../../shared/components/age-sort.component';
 import { PaginationComponent } from '../../../shared/components/pagination.component';
 import { EmptyStateComponent } from '../../../shared/components/empty-state.component';
 import { StatusBadgeComponent } from '../../../shared/components/status-badge.component';
@@ -17,12 +18,13 @@ interface InvoiceQuery {
   tab: InvoiceTab;
   search: string;
   page: number;
+  age: Age | null;
 }
 
 @Component({
   selector: 'app-admin-invoices',
   standalone: true,
-  imports: [DayPipe, PkrPipe, TimeAgoPipe, SearchInputComponent, PaginationComponent, EmptyStateComponent, StatusBadgeComponent, InvoiceBuilderComponent],
+  imports: [AgeSortComponent, DayPipe, PkrPipe, TimeAgoPipe, SearchInputComponent, PaginationComponent, EmptyStateComponent, StatusBadgeComponent, InvoiceBuilderComponent],
   templateUrl: './invoices.page.html',
   styleUrls: ['./invoices.page.scss'],
 })
@@ -39,7 +41,7 @@ export class AdminInvoicesPage implements OnInit {
   ];
   readonly skeleton = SKELETON_ROWS;
   readonly list = new PagedList<InvoiceListRow, InvoiceListMeta>();
-  readonly query = signal<InvoiceQuery>({ tab: 'to_invoice', search: '', page: 1 });
+  readonly query = signal<InvoiceQuery>({ tab: 'to_invoice', search: '', page: 1, age: null });
   readonly openOrderId = signal<string | null>(null);
 
   ngOnInit(): void {
@@ -47,15 +49,16 @@ export class AdminInvoicesPage implements OnInit {
       map((p): InvoiceQuery => ({
         tab: oneOf(p.get('tab'), TAB_KEYS, 'to_invoice'),
         search: p.get('search') || '',
+        age: ageParam(p),
         page: intParam(p, 'page', 1),
       })),
-      distinctUntilChanged((a, b) => a.tab === b.tab && a.search === b.search && a.page === b.page)
+      distinctUntilChanged((a, b) => a.tab === b.tab && a.search === b.search && a.page === b.page && a.age === b.age)
     );
     this.list.connect(
       query$,
       (params) => {
         this.query.set(params);
-        return this.admin.listInvoices({ tab: params.tab, search: params.search, page: params.page, limit: 15 });
+        return this.admin.listInvoices({ tab: params.tab, search: params.search, age: params.age, page: params.page, limit: 15 });
       },
       this.destroyRef
     );

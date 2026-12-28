@@ -356,6 +356,7 @@
       </div>
       <div class="team-tools">
         <app-search-input class="team-search" placeholder="Search name, email, phone, role…" [value]="query().search" (search)="onSearch($event)" />
+        <app-age-sort />
         <label class="page-size">
           Rows
           <select class="select" aria-label="Rows per page" (change)="setLimit($any($event.target).value)">

@@ -12,6 +12,7 @@
 
   <div class="toolbar">
     <app-search-input placeholder="Search courier, zone, country…" [value]="query().search" (search)="onSearch($event)" />
+    <app-age-sort initial="" />
     @if (list.meta(); as m) { <span class="result-count">{{ m.total }} {{ m.total === 1 ? 'rate' : 'rates' }}</span> }
   </div>
 

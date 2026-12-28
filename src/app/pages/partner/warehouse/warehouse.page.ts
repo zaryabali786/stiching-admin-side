@@ -19,6 +19,7 @@ import { UiService } from '../../../core/services/ui.service';
 import { DayPipe, HumanizePipe } from '../../../shared/pipes';
 import { ScanDispatchComponent } from '../../../shared/components/scan-dispatch/scan-dispatch.component';
 import { EmptyStateComponent } from '../../../shared/components/empty-state.component';
+import { AgeSortComponent, ageParam } from '../../../shared/components/age-sort.component';
 import { PaginationComponent } from '../../../shared/components/pagination.component';
 import { SearchInputComponent } from '../../../shared/components/search-input.component';
 import { StatusBadgeComponent } from '../../../shared/components/status-badge.component';
@@ -38,7 +39,7 @@ const DOMESTIC = ['pakistan', 'pk'];
 @Component({
   selector: 'app-partner-warehouse',
   standalone: true,
-  imports: [PopoverDirective, CourierSelectComponent, ScanDispatchComponent, FormsModule, IonSpinner, DayPipe, HumanizePipe, EmptyStateComponent, PaginationComponent, SearchInputComponent, StatusBadgeComponent],
+  imports: [AgeSortComponent, PopoverDirective, CourierSelectComponent, ScanDispatchComponent, FormsModule, IonSpinner, DayPipe, HumanizePipe, EmptyStateComponent, PaginationComponent, SearchInputComponent, StatusBadgeComponent],
   templateUrl: './warehouse.page.html',
   styleUrls: ['./warehouse.page.scss'],
 })
@@ -117,6 +118,7 @@ export class PartnerWarehousePage implements OnInit {
             tab: TABS.some((x) => x.value === t) ? t : ('paid' as WarehouseTab),
             search: (q.get('search') || '').trim(),
             page: Math.max(1, parseInt(q.get('page') || '1', 10) || 1),
+            age: ageParam(q),
           };
         }),
         tap((s) => {
@@ -127,7 +129,7 @@ export class PartnerWarehousePage implements OnInit {
           this.silent = false;
         }),
         switchMap((s) =>
-          this.partner.warehouse({ tab: s.tab, search: s.search, page: s.page, limit: 10 }).pipe(
+          this.partner.warehouse({ tab: s.tab, search: s.search, age: s.age, page: s.page, limit: 10 }).pipe(
             map((r) => ({ r, err: null as string | null })),
             catchError((e) => of({ r: null, err: apiErrorMessage(e) }))
           )

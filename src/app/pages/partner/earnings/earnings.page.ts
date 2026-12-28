@@ -8,6 +8,7 @@ import { LanguageService } from '../../../core/services/language.service';
 import { EarningRow, EarningsSummary, PartnerService } from '../../../core/services/partner.service';
 import { DayPipe, PkrPipe } from '../../../shared/pipes';
 import { EmptyStateComponent } from '../../../shared/components/empty-state.component';
+import { AgeSortComponent, ageParam } from '../../../shared/components/age-sort.component';
 import { PaginationComponent } from '../../../shared/components/pagination.component';
 import { SearchInputComponent } from '../../../shared/components/search-input.component';
 import { StatusBadgeComponent } from '../../../shared/components/status-badge.component';
@@ -23,7 +24,7 @@ const FILTERS: { value: EarningsFilter; en: string; ur: string }[] = [
 @Component({
   selector: 'app-partner-earnings',
   standalone: true,
-  imports: [DayPipe, PkrPipe, EmptyStateComponent, PaginationComponent, SearchInputComponent, StatusBadgeComponent],
+  imports: [AgeSortComponent, DayPipe, PkrPipe, EmptyStateComponent, PaginationComponent, SearchInputComponent, StatusBadgeComponent],
   templateUrl: './earnings.page.html',
   styleUrls: ['./earnings.page.scss'],
 })
@@ -79,6 +80,7 @@ export class PartnerEarningsPage implements OnInit {
             status: FILTERS.some((f) => f.value === st) ? st : ('' as EarningsFilter),
             search: (q.get('search') || '').trim(),
             page: Math.max(1, parseInt(q.get('page') || '1', 10) || 1),
+            age: ageParam(q),
           };
         }),
         tap((s) => {
@@ -88,7 +90,7 @@ export class PartnerEarningsPage implements OnInit {
           this.loading.set(true);
         }),
         switchMap((s) =>
-          this.partner.earnings({ status: s.status, search: s.search, page: s.page, limit: 10 }).pipe(
+          this.partner.earnings({ status: s.status, search: s.search, age: s.age, page: s.page, limit: 10 }).pipe(
             map((r) => ({ r, err: null as string | null })),
             catchError((e) => of({ r: null, err: apiErrorMessage(e) }))
           )

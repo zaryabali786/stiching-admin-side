@@ -554,7 +554,7 @@ export class PartnerService {
   }
 
   // Receiving
-  receiving(params: { tab: ReceivingTab; search?: string; page?: number; limit?: number }): Observable<Paged<ReceivingOrder, ReceivingMeta>> {
+  receiving(params: { age?: 'newest' | 'oldest' | null; tab: ReceivingTab; search?: string; page?: number; limit?: number }): Observable<Paged<ReceivingOrder, ReceivingMeta>> {
     return this.api.list<ReceivingOrder, ReceivingMeta>(`${this.base}/receiving`, params as ListParams);
   }
 
@@ -679,7 +679,7 @@ export class PartnerService {
   }
 
   // Quality check
-  qcQueue(params: { status: QcStatus; search?: string; page?: number; limit?: number }): Observable<Paged<JobCard, QcMeta>> {
+  qcQueue(params: { age?: 'newest' | 'oldest' | null; status: QcStatus; search?: string; page?: number; limit?: number }): Observable<Paged<JobCard, QcMeta>> {
     return this.api.list<JobCard, QcMeta>(`${this.base}/qc`, params as ListParams);
   }
 
@@ -710,7 +710,7 @@ export class PartnerService {
   }
 
   // Warehouse
-  warehouse(params: { tab: WarehouseTab; search?: string; page?: number; limit?: number }): Observable<Paged<WarehouseOrder, WarehouseMeta>> {
+  warehouse(params: { age?: 'newest' | 'oldest' | null; tab: WarehouseTab; search?: string; page?: number; limit?: number }): Observable<Paged<WarehouseOrder, WarehouseMeta>> {
     return this.api.list<WarehouseOrder, WarehouseMeta>(`${this.base}/warehouse`, params as ListParams);
   }
 
@@ -809,11 +809,11 @@ export class PartnerService {
     return this.api.get<PartnerOrderDetail>(`${this.base}/orders/${id}`);
   }
 
-  allOrders(params: { search?: string; page?: number; limit?: number }): Observable<Paged<PartnerOrderRow>> {
+  allOrders(params: { age?: 'newest' | 'oldest' | null; search?: string; page?: number; limit?: number }): Observable<Paged<PartnerOrderRow>> {
     return this.api.list<PartnerOrderRow>(`${this.base}/orders`, params as ListParams);
   }
 
-  earnings(params: { status?: 'paid' | 'issued' | ''; search?: string; page?: number; limit?: number }): Observable<Paged<EarningRow>> {
+  earnings(params: { age?: 'newest' | 'oldest' | null; status?: 'paid' | 'issued' | ''; search?: string; page?: number; limit?: number }): Observable<Paged<EarningRow>> {
     return this.api.list<EarningRow>(`${this.base}/earnings`, params as ListParams);
   }
 }

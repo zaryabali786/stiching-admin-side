@@ -6,6 +6,7 @@ import { apiErrorMessage } from '../../../core/services/api.service';
 import { ShopAdminService, ShopBrand, ShopBrandOrder, ShopOrderDetail, ShopOrderRow } from '../../../core/services/shop-admin.service';
 import { UiService } from '../../../core/services/ui.service';
 import { EmptyStateComponent } from '../../../shared/components/empty-state.component';
+import { Age, AgeSortComponent, ageParam } from '../../../shared/components/age-sort.component';
 import { PaginationComponent } from '../../../shared/components/pagination.component';
 import { SearchInputComponent } from '../../../shared/components/search-input.component';
 import { PAGE_SIZES, PagedList, SKELETON_ROWS, intParam, setQuery } from '../admin-list';
@@ -19,6 +20,7 @@ interface OrderQuery {
   to: string;
   page: number;
   limit: number;
+  age: Age | null;
 }
 
 /** Ecommerce > Orders: every order placed through the Shop, one parent order and one child order per brand. */
@@ -26,7 +28,7 @@ interface OrderQuery {
   selector: 'app-admin-shop-orders',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, NgClass, RouterLink, SearchInputComponent, PaginationComponent, EmptyStateComponent],
+  imports: [AgeSortComponent, DatePipe, NgClass, RouterLink, SearchInputComponent, PaginationComponent, EmptyStateComponent],
   styleUrls: ['./ecommerce.page.scss'],
   template: `
     <div class="page">
@@ -40,6 +42,7 @@ interface OrderQuery {
 
       <div class="toolbar">
         <app-search-input placeholder="Search SH number, Shopify #, customer, brand…" [value]="query().search" (search)="set({ search: $event })" />
+        <app-age-sort />
         @if (list.meta(); as m) { <span class="result-count">{{ m.total }} {{ m.total === 1 ? 'order' : 'orders' }}</span> }
         <label class="page-size rows">
           Rows
@@ -240,7 +243,7 @@ export class AdminShopOrdersPage implements OnInit {
   readonly skeleton = SKELETON_ROWS;
   readonly pageSizes = PAGE_SIZES;
   readonly list = new PagedList<ShopOrderRow>();
-  readonly query = signal<OrderQuery>({ search: '', status: '', brand: '', from: '', to: '', page: 1, limit: 15 });
+  readonly query = signal<OrderQuery>({ search: '', status: '', brand: '', from: '', to: '', page: 1, limit: 15, age: null });
   readonly brands = signal<ShopBrand[]>([]);
 
   readonly selectedId = signal<string | null>(null);
@@ -254,6 +257,7 @@ export class AdminShopOrdersPage implements OnInit {
     const q$ = this.route.queryParamMap.pipe(
       map((p): OrderQuery => ({
         search: p.get('search') || '',
+        age: ageParam(p),
         status: p.get('status') || '',
         brand: p.get('brand') || '',
         from: p.get('from') || '',

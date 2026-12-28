@@ -74,6 +74,7 @@ export interface ArticleInput {
 }
 
 export interface ListQuery {
+  age?: 'newest' | 'oldest' | null;
   search?: string;
   status?: StatusFilter;
   page?: number;

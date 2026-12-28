@@ -11,6 +11,7 @@ import { LanguageService } from '../../../core/services/language.service';
 import { TimeAgoPipe } from '../../../shared/pipes';
 import { ChatPanelComponent } from '../../../shared/components/chat-panel/chat-panel.component';
 import { EmptyStateComponent } from '../../../shared/components/empty-state.component';
+import { Age, AgeSortComponent, ageParam } from '../../../shared/components/age-sort.component';
 import { SearchInputComponent } from '../../../shared/components/search-input.component';
 import { StatusBadgeComponent } from '../../../shared/components/status-badge.component';
 import { SKELETON_ROWS, oneOf, setQuery } from '../../admin/admin-list';
@@ -43,7 +44,7 @@ interface InboxMeta {
 @Component({
   selector: 'app-messages-page',
   standalone: true,
-  imports: [RouterLink, IonSpinner, TimeAgoPipe, ChatPanelComponent, EmptyStateComponent, SearchInputComponent, StatusBadgeComponent],
+  imports: [AgeSortComponent, RouterLink, IonSpinner, TimeAgoPipe, ChatPanelComponent, EmptyStateComponent, SearchInputComponent, StatusBadgeComponent],
   templateUrl: './messages.page.html',
   styleUrls: ['./messages.page.scss'],
 })
@@ -79,6 +80,7 @@ export class MessagesPage implements OnInit {
   readonly error = signal<string | null>(null);
 
   private loadedPages = 1;
+  private age: Age | null = null;
   private reqId = 0;
   readonly refresh$ = new Subject<void>();
 
@@ -184,13 +186,14 @@ export class MessagesPage implements OnInit {
 
     this.route.queryParamMap
       .pipe(
-        map((p) => ({ q: p.get('q') || '', f: oneOf(p.get('filter'), FILTERS, 'all') })),
-        distinctUntilChanged((a, b) => a.q === b.q && a.f === b.f),
+        map((p) => ({ q: p.get('q') || '', f: oneOf(p.get('filter'), FILTERS, 'all'), age: ageParam(p) })),
+        distinctUntilChanged((a, b) => a.q === b.q && a.f === b.f && a.age === b.age),
         takeUntilDestroyed(this.destroyRef)
       )
-      .subscribe(({ q, f }) => {
+      .subscribe(({ q, f, age }) => {
         this.search.set(q);
         this.filter.set(f);
+        this.age = age;
         this.load();
       });
 
@@ -236,7 +239,7 @@ export class MessagesPage implements OnInit {
       this.error.set(null);
     }
     this.api
-      .list<Conversation, InboxMeta>('/partner/conversations', { search: this.search(), filter: this.filter() === 'unread' ? 'unread' : undefined, page, limit })
+      .list<Conversation, InboxMeta>('/partner/conversations', { search: this.search(), filter: this.filter() === 'unread' ? 'unread' : undefined, age: this.age, page, limit })
       .subscribe({
         next: ({ items, meta }) => {
           if (token !== this.reqId) return;

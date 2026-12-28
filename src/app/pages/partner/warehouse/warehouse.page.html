@@ -17,6 +17,7 @@
       }
     </div>
     <app-search-input placeholder="Order ref, customer, code, destination…" [value]="search()" (search)="onSearch($event)" />
+    <app-age-sort />
   </div>
 
   <div class="layout" [class.with-aside]="tab() === 'paid' && !!selected()">

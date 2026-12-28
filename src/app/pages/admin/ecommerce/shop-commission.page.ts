@@ -11,6 +11,7 @@ import { apiErrorMessage } from '../../../core/services/api.service';
 import { CommissionList, CommissionRow, ShopAdminService, ShopBrand, ShopSettlement } from '../../../core/services/shop-admin.service';
 import { UiService } from '../../../core/services/ui.service';
 import { EmptyStateComponent } from '../../../shared/components/empty-state.component';
+import { Age, AgeSortComponent, ageParam } from '../../../shared/components/age-sort.component';
 import { PaginationComponent } from '../../../shared/components/pagination.component';
 import { PAGE_SIZES, intParam, setQuery } from '../admin-list';
 import { COMMISSION_LABELS, commissionTone, money, saveBlob } from './shop-format';
@@ -22,6 +23,7 @@ interface CommissionQuery {
   to: string;
   page: number;
   limit: number;
+  age: Age | null;
 }
 
 const STATUSES = ['estimated', 'pending', 'settled', 'reversed', 'disputed'] as const;
@@ -34,7 +36,7 @@ const STATUSES = ['estimated', 'pending', 'settled', 'reversed', 'disputed'] as 
   selector: 'app-admin-shop-commission',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, NgClass, FormsModule, PaginationComponent, EmptyStateComponent, ExportMenuComponent],
+  imports: [AgeSortComponent, DatePipe, NgClass, FormsModule, PaginationComponent, EmptyStateComponent, ExportMenuComponent],
   styleUrls: ['./ecommerce.page.scss'],
   template: `
     <div class="page">
@@ -62,6 +64,7 @@ const STATUSES = ['estimated', 'pending', 'settled', 'reversed', 'disputed'] as 
         </label>
         <label>From <input class="input" type="date" [value]="query().from" (change)="set({ from: $any($event.target).value })" aria-label="From date" /></label>
         <label>To <input class="input" type="date" [value]="query().to" (change)="set({ to: $any($event.target).value })" aria-label="To date" /></label>
+        <app-age-sort />
       </div>
 
       @if (error()) { <div class="notice" role="alert">{{ error() }}</div> }
@@ -195,7 +198,7 @@ export class AdminShopCommissionPage implements OnInit {
   private router = inject(Router);
   private destroyRef = inject(DestroyRef);
 
-  readonly query = signal<CommissionQuery>({ store: '', status: '', from: '', to: '', page: 1, limit: 30 });
+  readonly query = signal<CommissionQuery>({ store: '', status: '', from: '', to: '', page: 1, limit: 30, age: null });
   readonly brands = signal<ShopBrand[]>([]);
   readonly data = signal<CommissionList | null>(null);
   readonly meta = signal<PageMeta | null>(null);
@@ -227,6 +230,7 @@ export class AdminShopCommissionPage implements OnInit {
       .pipe(
         map((p): CommissionQuery => ({
           store: p.get('store') || '',
+          age: ageParam(p),
           status: p.get('status') || '',
           from: p.get('from') || '',
           to: p.get('to') || '',
